@@ -64,8 +64,8 @@ int sprNuevo(int w,int h,int ox,int oy,std::vector<std::vector<uint8_t>> cu){ Sp
 #define I(i) ((int)a[i].num())
 #define K(i) ((uint32_t)(int64_t)a[i].num()&0xffffff)
 void registrarDibujo(){
-    F("draw_self"){ NU if(auto* i=dynamic_cast<Inst*>(c.yo.obj())) spr(i->spr,i->img,i->x,i->y,i->ex,i->ey,i->ang,i->col,i->alfa); return {}; };
-    static auto fr=[](Ctx& c,const Val& f)->double{ double v=f.num(); if(v<0) if(auto* i=dynamic_cast<Inst*>(c.yo.obj())) return i->img; return v; };
+    F("draw_self"){ NU if(auto* i=aInst(c.yo.obj())) spr(i->spr,i->img,i->x,i->y,i->ex,i->ey,i->ang,i->col,i->alfa); return {}; };
+    static auto fr=[](Ctx& c,const Val& f)->double{ double v=f.num(); if(v<0) if(auto* i=aInst(c.yo.obj())) return i->img; return v; };
     F("draw_sprite"){ NU spr(I(0),fr(c,a[1]),N(2),N(3),1,1,0,0xffffff,alf); return {}; }; F("draw_sprite_ext"){ NU spr(I(0),fr(c,a[1]),N(2),N(3),N(4),N(5),N(6),K(7),N(8)); return {}; };
     F("draw_sprite_stretched"){ NU auto* S=sp(I(0)); if(!S) return {}; if(S->ns[4]) nueve(*S,fr(c,a[1]),N(2),N(3),N(4),N(5),0xffffff,alf); else { uint32_t C[4]={0xffffff,0xffffff,0xffffff,0xffffff}; parte(trz(*S,fr(c,a[1])),0,0,S->w,S->h,0,0,N(4)/S->w,N(5)/S->h,N(2),N(3),0,C,alf); } return {}; };
     F("draw_sprite_stretched_ext"){ NU auto* S=sp(I(0)); if(!S) return {}; if(S->ns[4]) nueve(*S,fr(c,a[1]),N(2),N(3),N(4),N(5),K(6),N(7)); else { uint32_t C[4]={K(6),K(6),K(6),K(6)}; parte(trz(*S,fr(c,a[1])),0,0,S->w,S->h,0,0,N(4)/S->w,N(5)/S->h,N(2),N(3),0,C,N(7)); } return {}; };
