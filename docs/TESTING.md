@@ -8,6 +8,9 @@
 - **Recorrido de salas:** `--recorrido PASO,CUADROS` (y `--desde i`): desde ese paso entra en cada sala, descarta 60 cuadros, mide y escribe una línea `[recorrido]`. Necesita estar ya dentro de una partida (con `--mando`).
 - **Con la jugadora:** `--pon 1` la coloca junto a la primera puerta en cada sala del recorrido. Cada sala escribe sus errores en líneas `[fallo]`. No empezar en salas de desarrollo: dejan objetos que ensucian las siguientes.
 - **Comparar atajos:** `--sin vbo,uni,simple` apaga los atajos de dibujo; `--mide 1` anota el tiempo de enviar a la gráfica.
+- **Menú MODS:** `--mando "2000=SELECT:6,2000=START:6"` (dentro de una partida). El guion sigue contando mientras el menú está abierto.
+- **Aviso de logro:** `--llama 1880,steam_achievement_check`.
+- **Mods del juego:** copiar `mods/` a `work/partidas/NOMBRE/mods` con `mod_enabled = 1` y usar `SIGUE=1`. Salas con francotirador: 742, 745, 870.
 - **Perfil:** `cmake -S . -B build/perf -G Ninja -DPERFIL=ON`.
 
 ## Instalar

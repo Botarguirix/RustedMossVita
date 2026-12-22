@@ -14,15 +14,19 @@
 - 🖥️ Sonido: el volcado de la mezcla tiene señal; nadie lo ha escuchado todavía.
 - 🖥️ Recorrido de las 1374 salas, 5 pasos cada una, sin cierres. Quedan errores en salas de prueba y unos pocos en salas del juego (ver abajo).
 - 🟦 Arranca, compila los 71 shaders (uno, MSDF, se omite: el juego no lo usa), prepara las texturas y llega a `rm_start_1`. **La imagen no se ha podido ver en el emulador**: las capturas salen negras.
+- 🖥️ Logros: los 46, guardados en la carpeta de partidas, con aviso en pantalla y lista. Nombres oficiales con `tools/logros_steam.py`. Comprobado forzando uno; ninguno se ha ganado jugando.
+- 🖥️ Menú MODS (SELECT + START): logros, iconos PS Vita/Xbox, zonas táctiles de los gatillos, FPS y mods del juego. El juego se queda parado detrás.
+- 🖥️ Iconos de la Vita en las ayudas y en «Vincular teclas», con dibujo propio para el panel trasero (L2/R2).
+- 🖥️ Mods del propio juego (carpeta `mods`): el de ejemplo, orejas de conejo a los francotiradores, se ve en 3 salas sin avisos.
 - Memoria: las 27 páginas de textura ocupan 84 MiB en DXT5 (la 25 y la 26 van exactas). Se preparan en la consola la primera vez.
 
 ## Qué falta, en orden
 1. ⬜ Oír el sonido en la consola.
-2. ⬜ Velocidad: mínimo 55 fps. Estimado desde el PC (1374 salas, 240 cuadros por sala): 467 llegarían, 518 quedarían en 30–55 y 389 por debajo de 30. Primera tanda de atajos hecha (vértices en memoria de la gráfica, matrices sin repetir, shader sin `discard`, LTO): 🖥️ compila y se ve igual; ⬜ sin medir en la Vita.
+2. ⬜ Velocidad: mínimo 55 fps. Medido en la Vita: 28–44 fps en 17 salas, ninguna llega. Hay que bajar lógica y dibujo; los atajos hechos dan 1–3 % (ver TESTING). Idea pendiente: dibujar un cuadro sí y otro no, con la lógica a 60.
 3. 🖥️ Recorrido de las 1374 salas con la jugadora saltando y disparando: arreglados los bloques de 108 salas `rext_`, el fondo de 159 salas, los fondos pintados del Templo (81 salas) y el menú de pausa. Los errores que quedan son de salas de desarrollo o del primer cuadro de la prueba. ⬜ Sin aclarar: `oboss_clone`.
    - 🖥️ Seis jefes aparecen, hablan y pelean; morir y volver funciona. ⬜ Gancho, guardado real, tiendas, finales y sonido sin probar.
 4. ⬜ Jugar más allá del principio: gancho, enemigos, jefes, mapa, pausa, tiendas.
-5. ⬜ Icono y LiveArea propios.
+5. ⬜ Ver en la consola el LiveArea y la imagen de inicio (hechos, sin confirmar), los logros, los iconos, el menú MODS y los gatillos táctiles.
 
 ## Consolas
 Compartidas por turnos con otros ports. Pedir permiso al usuario y turno a la sesión que la tenga. Primera prueba hecha el 22-12-2026.

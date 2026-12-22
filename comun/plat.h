@@ -24,6 +24,7 @@ std::string recurso(const char* nombre);    // archivo que viaja con el programa
 std::string guardado(const char* nombre);   // archivo de partida
 std::string partida(const char* nombre);    // partidas y ajustes: carpeta propia, nunca encima de los originales
 void carpeta(const std::string& ruta);      // crea la carpeta y las que falten
+void ponTactil(int modo);                   // gatillos L2/R2: 0 no, 1 panel trasero solo arriba, 2 trasero entero, 3 pantalla
 bool captura(const char* bmp);              // solo PC
 void registro(const char* fmt,...);
 }

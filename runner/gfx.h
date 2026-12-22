@@ -23,5 +23,5 @@ extern float M[3][16];                              // 0 vista, 1 proyeccion, 2 
 void matriz(int i,const float* m); void orto(double x,double y,double w,double h,double ang=0); void mul(const float* a,const float* b,float* r);
 void shader(int i); int shaderActual(); bool shaderBien(int i); int uniforme(int sh,const std::string& n); int muestreador(int sh,const std::string& n); void pon(int u,const float* v,int comp,int n); void ponLista(int u,const std::vector<float>& v); void ponI(int u,int v); void ponM(int u,const float* m); void etapa(int e,int tex);
 void enviar(int prim,const Formato& f,const uint8_t* d,int n,int tex,unsigned& vbo,bool fijo); void borrarVbo(unsigned v);
-void cuadroNuevo(); size_t memTex();
+int copiaPantalla(); void cuadroNuevo(); size_t memTex();
 }
