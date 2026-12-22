@@ -31,7 +31,7 @@ typedef Val(*Fn)(Ctx&,Val*,int);
 struct Runner{
     Datos D; std::unordered_map<std::string,int> nom; std::vector<std::string> nombre; std::vector<int> varN; std::vector<Fn> bif; std::vector<int> funCod; std::vector<Val> estat; std::vector<char> estatOk; std::unordered_map<std::string,int> codN,funN,scrN;
     Val global; std::vector<Val> insts; std::unordered_map<int,Inst*> porId; std::vector<std::vector<int>> hijos; int sigId=100000,sala=-1,irA=-1; SalaD S; double fps=60; int64_t pasos=0,instr=0; bool fin=false; int codAct=-1; bool reinicia=false; std::map<int,std::pair<int,int>> medidas; int evTipo=0,evSub=0,evObj=-1; std::map<std::string,int> falta;
-    int id(const std::string& s){ auto r=nom.emplace(s,(int)nombre.size()); if(r.second) nombre.push_back(s); return r.first->second; }
+    int id(const std::string& s){ auto q=nom.find(s); if(q!=nom.end()) return q->second; /* emplace reservaba memoria aunque el nombre ya estuviera */ int n=(int)nombre.size(); nom.emplace(s,n); nombre.push_back(s); return n; }
     bool abrir(const std::string& ruta,std::string& e); void globales(); void entrar(int sala); void paso(); void dibujar();
     Val correr(int cod,const Val& yo,const Val& otro,std::vector<Val>& a){ return corre(cod,yo,otro,a.data(),(int)a.size(),1); } Val corre(int cod,const Val& yo,const Val& otro,Val* a,int n,int dir); Val llamar(const Val& f,Val yo,Val otro,std::vector<Val>& a); Val nuevo(const Val& f,Ctx& c,std::vector<Val>& a);
     Obj* destino(const Val& v,Ctx& c); Val leer(Obj* o,int n,bool bi); void poner(Obj* o,int n,const Val& v,bool bi); bool leerInt(Obj* o,int n,int ix,Val& r); bool ponerInt(Obj* o,int n,int ix,const Val& v);
