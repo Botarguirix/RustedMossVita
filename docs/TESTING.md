@@ -12,4 +12,4 @@
 2. Instalar el VPK. Hace falta `ur0:data/libshacccg.suprx`.
 3. El primer arranque tarda más: compila shaders y prepara texturas. Hay barra de progreso.
 
-Registro: `ux0:data/rustedmoss/registro.txt`.
+Registro: `ux0:data/rustedmoss/registro.txt`. Cada línea empieza con los segundos desde el arranque.

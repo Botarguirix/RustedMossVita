@@ -25,7 +25,7 @@ namespace plat {
 // tactil.txt: 2 (normal), 1 gatillos delante, 3 en los dos paneles, 0 sin gatillos.
 static int tactil=2;
 static void(*M)(int16_t*,int);
-void registro(const char* f,...){ va_list a; char b[1024]; va_start(a,f); vsnprintf(b,sizeof b,f,a); va_end(a); sceClibPrintf("%s",b);
+void registro(const char* f,...){ va_list a; char b[1056]; int h0=snprintf(b,32,"%7.2f ",sceKernelGetProcessTimeWide()/1e6); va_start(a,f); vsnprintf(b+h0,sizeof b-h0,f,a); va_end(a); sceClibPrintf("%s",b);
     static bool ya=false; SceUID h=sceIoOpen(CARPETA "/registro.txt",SCE_O_WRONLY|SCE_O_CREAT|(ya?SCE_O_APPEND:SCE_O_TRUNC),0666); ya=true; if(h>=0){ sceIoWrite(h,b,strlen(b)); sceIoClose(h); } }
 bool iniciar(const char*){
     scePowerSetArmClockFrequency(444); scePowerSetBusClockFrequency(222); scePowerSetGpuClockFrequency(222); scePowerSetGpuXbarClockFrequency(166); sceKernelChangeThreadCpuAffinityMask(sceKernelGetThreadId(),SCE_KERNEL_CPU_MASK_USER_0);

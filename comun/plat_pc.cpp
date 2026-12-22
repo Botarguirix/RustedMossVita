@@ -14,7 +14,7 @@
 namespace plat {
 #include "plat_gl.inc"
 static SDL_Window* W; static SDL_GameController* C; static void(*M)(int16_t*,int);
-void registro(const char* f,...){ va_list a; va_start(a,f); vprintf(f,a); va_end(a); fflush(stdout); }
+void registro(const char* f,...){ va_list a; va_start(a,f); printf("%7.2f ",SDL_GetTicks()/1000.0); vprintf(f,a); va_end(a); fflush(stdout); }
 bool iniciar(const char* t){
     SDL_SetMainReady(); if(SDL_Init(SDL_INIT_VIDEO|SDL_INIT_AUDIO|SDL_INIT_GAMECONTROLLER)){ registro("SDL: %s\n",SDL_GetError()); return false; }
     W=SDL_CreateWindow(t,SDL_WINDOWPOS_CENTERED,SDL_WINDOWPOS_CENTERED,960,544,SDL_WINDOW_OPENGL); if(!W||!SDL_GL_CreateContext(W)) return false;
