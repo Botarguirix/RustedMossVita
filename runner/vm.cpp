@@ -24,9 +24,11 @@ std::vector<Inst*> Runner::de(const Val& v,Ctx& c){ std::vector<Inst*> r; if(v.o
 Obj* Runner::destino(const Val& v,Ctx& c){ if(v.obj()) return v.obj(); if(v.t==T_FUN){ int k=funCod[v.i]; if(k<0) return nullptr; if(!estat[k].obj()) estat[k]=Val(T_OBJ,new Obj); return estat[k].obj(); } if(!v.esNum()) return nullptr; int n=(int)v.num(); switch(n){ case -1: case -6: return c.yo.obj(); case -2: return c.otro.obj(); case -5: return global.obj(); case -16: if(!estat[c.cod].obj()) estat[c.cod]=Val(T_OBJ,new Obj); return estat[c.cod].obj(); case -3: case -4: return nullptr; }
     if(n>=100000){ auto q=porId.find(n); return q==porId.end()?nullptr:q->second; } if(n>=0&&n<(int)porObj.size()) for(auto* q:porObj[n]) if(q->viva&&q->activa) return q; return nullptr; }
 int Runner::fnDe(int n){ if((int)fnN.size()<=n) fnN.resize(n+64,-2); int& r=fnN[n]; if(r==-2){ r=-1; const std::string x=nombre[n],g="gml_Script_"+x; if(scrN.count(x)||scrN.count(g)){ auto f=funN.find(g); if(f==funN.end()) f=funN.find(x); if(f!=funN.end()) r=f->second; } } return r; }
+int Runner::fnNativa(int n){ const std::string x=nombre[n]; auto q=funN.find(x); if(q!=funN.end()) return bif[q->second]?q->second:-1; auto f=fns().find(x); if(f==fns().end()) return -1; int i=(int)D.fun.size(); D.fun.push_back(x); bif.push_back(f->second); funCod.push_back(-1); funN[x]=i; return i; }
 Val Runner::leer(Obj* o,int n,bool bi){ Val r; if(bi&&(!o||aInst(o)||o==global.obj()||!o->v.count(n))&&leerInt(o,n,-1,r)) return r; if(!o) lanzar("lectura de '"+nombre[n]+"' en una instancia que no existe");
     for(Obj* p=o;p;p=p->proto.obj()){ auto q=p->v.find(n); if(q!=p->v.end()) return q->second; }
     if(o==global.obj()||bi||!aInst(o)){ int f=fnDe(n); if(f>=0) return Val::fun(f); }
+    if(bi){ int f=fnNativa(n); if(f>=0) return Val::fun(f); } // funcion del motor usada como valor (el juego llama asi a gpu_set_depth)
     auto g=global.obj()->v.find(n); if(g!=global.obj()->v.end()&&(g->second.t==T_FUN||(g->second.obj()&&g->second.obj()->metodo))) return g->second;
     lanzar("variable '"+nombre[n]+"' sin definir"); }
 void Runner::poner(Obj* o,int n,const Val& v,bool bi){ if(bi&&(!o||aInst(o))&&ponerInt(o,n,-1,v)) return; if(!o) lanzar("escritura de '"+nombre[n]+"' en una instancia que no existe"); o->v[n]=v; }
