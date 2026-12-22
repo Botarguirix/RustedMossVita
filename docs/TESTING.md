@@ -1,0 +1,15 @@
+# Cómo probar
+
+- **PC:** `tools/prueba.sh NOMBRE PASOS CADA [opciones]` deja `work/NOMBRE.png` y `work/NOMBRE.log`. `RM_DXT=1` usa las texturas comprimidas como en la Vita.
+- **Compilar el VPK:** `tools/vita.sh`.
+- **Vita3K:** `tools/v3k.sh SEGUNDOS` (almacén aislado en `work/`). Necesita `memory-mapping: disabled`; con otro modo se paraba en el segundo cuadro.
+- **Opciones:** `--pasos`, `--sala`, `--captura`, `--cada`, `--mando "250=CRUZ:5"`, `--mira "obj.var"`, `--gira PASO,DESDE,HASTA,PASOS`, `--llama PASO,script`.
+- **En la consola** las mismas opciones van en `ux0:data/rustedmoss/prueba.txt`, una palabra por línea. Sin ese archivo se juega normal.
+- **Perfil:** `cmake -S . -B build/perf -G Ninja -DPERFIL=ON`.
+
+## Instalar
+1. Copiar a `ux0:data/rustedmoss/` el `data.win`, los `.ogg` y las carpetas del juego de Steam.
+2. Instalar el VPK. Hace falta `ur0:data/libshacccg.suprx`.
+3. El primer arranque tarda más: compila shaders y prepara texturas. Hay barra de progreso.
+
+Registro: `ux0:data/rustedmoss/registro.txt`.
