@@ -2,6 +2,7 @@
 #include "../comun/gl.h"
 #include "../comun/plat.h"
 #include "dxt.h"
+#include <png.h>
 #include <algorithm>
 using plat::registro;
 #ifndef __vita__
@@ -91,7 +92,11 @@ static GLuint hazDxt(int w,int h,std::vector<uint8_t>& d){
     std::vector<uint8_t> p((size_t)w*h*4); uint8_t q[16][4]; for(int y=0;y<h;y+=4) for(int x=0;x<w;x+=4){ dxt::abreBloque(&d[((size_t)y/4*(w/4)+x/4)*16],q); for(int j=0;j<4;j++) memcpy(&p[((size_t)(y+j)*w+x)*4],q[j*4],16); } return hazTex(w,h,p.data());
 #endif
 }
-static void barra(float k,uint8_t r,uint8_t g,uint8_t b){ plat::Mando m; plat::cuadro(m); cuadroNuevo(); E=Estado(); shader(-1); limpiar(0x0a0d08,1); orto(0,0,960,544); auto c=[](float x,float y,float w,float h,uint8_t r,uint8_t g,uint8_t b){ V v[6]={{x,y,0,0,0,r,g,b,255},{x+w,y,0,1,0,r,g,b,255},{x+w,y+h,0,1,1,r,g,b,255},{x,y,0,0,0,r,g,b,255},{x+w,y+h,0,1,1,r,g,b,255},{x,y+h,0,0,1,r,g,b,255}}; tri(-1,v,6); }; c(238,260,484,24,64,76,70); c(240,262,480,20,8,13,10); if(k>0) c(242,264,476*k,16,r,g,b); vaciar(); plat::presentar(); }
+// Imagen de inicio (sce_sys/pic0.png, opcional): se ve desde que abre la aplicacion hasta que el juego dibuja
+static int portada=0;
+static void barra(float k,uint8_t r,uint8_t g,uint8_t b){ plat::Mando m; plat::cuadro(m); cuadroNuevo(); E=Estado(); shader(-1); limpiar(0x0a0d08,1); orto(0,0,960,544); const float Y=portada?512:260; if(portada){ V v[6]={{0,0,0,0,0,255,255,255,255},{960,0,0,1,0,255,255,255,255},{960,544,0,1,1,255,255,255,255},{0,0,0,0,0,255,255,255,255},{960,544,0,1,1,255,255,255,255},{0,544,0,0,1,255,255,255,255}}; tri(portada,v,6); } auto c=[](float x,float y,float w,float h,uint8_t r,uint8_t g,uint8_t b){ V v[6]={{x,y,0,0,0,r,g,b,255},{x+w,y,0,1,0,r,g,b,255},{x+w,y+h,0,1,1,r,g,b,255},{x,y,0,0,0,r,g,b,255},{x+w,y+h,0,1,1,r,g,b,255},{x,y+h,0,0,1,r,g,b,255}}; tri(-1,v,6); }; if(k>=0){ const float H=portada?6:16; c(238,Y,484,H+8,64,76,70); c(240,Y+2,480,H+4,8,13,10); if(k>0) c(242,Y+4,476*k,H,r,g,b); } vaciar(); plat::presentar(); }
+void inicio(){ png_image g; memset(&g,0,sizeof g); g.version=PNG_IMAGE_VERSION; FILE* f=fopen(plat::recurso("sce_sys/pic0.png").c_str(),"rb"); if(!f) return; std::vector<uint8_t> d; fseek(f,0,SEEK_END); d.resize((size_t)ftell(f)); rewind(f); bool ok=fread(d.data(),1,d.size(),f)==d.size(); fclose(f);
+    if(ok&&png_image_begin_read_from_memory(&g,d.data(),d.size())){ g.format=PNG_FORMAT_RGBA; std::vector<uint8_t> p(PNG_IMAGE_SIZE(g)); if(png_image_finish_read(&g,nullptr,p.data(),0,nullptr)) portada=nueva((int)g.width,(int)g.height,p.data()); png_image_free(&g); } if(portada) for(int i=0;i<3;i++) barra(-1,0,0,0); }
 static Tex* resuelve(int t);
 #ifdef __vita__
 // Todos los shaders se compilan en el primer arranque; despues salen de cache/ en milisegundos
@@ -137,16 +142,8 @@ static void prepara(int tex){ int n=0; if(shAct>=0&&P(shAct).estado==1) n=(int)P
     float m[80]; memcpy(m,M[0],64); memcpy(m+16,M[1],64); if(act<0) for(int i=0;i<4;i++) m[16+i*4+1]*=-1; memcpy(m+32,M[2],64); mul(M[2],M[0],m+48); mul(m+48,m+16,m+64); if(p.mat!=-1&&(gSinUni||!p.hayM||memcmp(p.ult,m,sizeof m))){ glUniformMatrix4fv(p.mat,5,GL_FALSE,m); memcpy(p.ult,m,sizeof m); p.hayM=true; } float col[4]={(E.colN&255)/255.f,(E.colN>>8&255)/255.f,(E.colN>>16&255)/255.f,1};
     if(&p==&simple){} else if(&p==&base){ float f=E.niebla?1.f:0.f,c=E.test?E.ref:-1.f; glUniform1fv(bNie,1,&f); glUniform1fv(bCor,1,&c); if(p.ncol!=-1) glUniform4fv(p.ncol,1,col); } else { if(p.luz!=-1) glUniform1i(p.luz,0); if(p.nv!=-1) glUniform1i(p.nv,E.niebla); if(p.np!=-1) glUniform1i(p.np,E.niebla); if(p.ncol!=-1) glUniform4fv(p.ncol,1,col); if(p.at!=-1) glUniform1i(p.at,E.test); if(p.ref!=-1) glUniform1fv(p.ref,1,&E.ref); float z=0; if(p.ini!=-1) glUniform1fv(p.ini,1,&z); if(p.rcp!=-1) glUniform1fv(p.rcp,1,&z); } gDib++; }
 static void atrib(const Formato& f,const uint8_t* b){ bool h[5]={}; for(auto& c:f.c) if(c.uso<5&&!h[c.uso]){ h[c.uso]=true; glEnableVertexAttribArray(c.uso); glVertexAttribPointer(c.uso,c.n,c.byte?GL_UNSIGNED_BYTE:GL_FLOAT,c.byte?GL_TRUE:GL_FALSE,f.paso,b+c.desp); } for(int i=0;i<5;i++) if(!h[i]){ if(i) glDisableVertexAttribArray(i); if(i==1||i==4) glVertexAttrib4f(i,1,1,1,1); } }
-// Con punteros del cliente, vitaGL copia el lote una vez por atributo. Se copia una sola vez a un bufer de la GPU: 4 en rueda, uno por cuadro (truco de SeaSaltVita).
-// Devuelve donde quedan los vertices: desplazamiento dentro del VBO enlazado, o el puntero original si no hay sitio.
-static const uint8_t* aRueda(const uint8_t* d,size_t n){
-#ifdef __vita__
-    static GLuint vb[4]; static uint8_t* mem[4]; static int cual=0; static uint64_t cu=~0ull; static size_t uso=0; static bool mal=false; const size_t TAM=1536*1024;
-    if(!vb[0]&&!mal){ glGenBuffers(4,vb); for(int k=0;k<4;k++){ glBindBuffer(GL_ARRAY_BUFFER,vb[k]); glBufferData(GL_ARRAY_BUFFER,TAM,nullptr,GL_DYNAMIC_DRAW); mem[k]=(uint8_t*)glMapBufferRange(GL_ARRAY_BUFFER,0,TAM,GL_MAP_WRITE_BIT); glUnmapBuffer(GL_ARRAY_BUFFER); if(!mem[k]) mal=true; } glBindBuffer(GL_ARRAY_BUFFER,0); registro("[gl] vertices en rueda: %d\n",(int)!mal); }
-    if(cu!=cuadroN){ cu=cuadroN; cual=(cual+1)%4; uso=0; }
-    if(!gSinVbo&&!mal&&uso+n<=TAM){ memcpy(mem[cual]+uso,d,n); glBindBuffer(GL_ARRAY_BUFFER,vb[cual]); const uint8_t* r=(const uint8_t*)uso; uso+=(n+15)&~(size_t)15; return r; }
-#endif
-    (void)n; glBindBuffer(GL_ARRAY_BUFFER,0); return d; }
+// Vertices siempre con puntero del cliente. Un bufer mapeado en rueda se probo en la Vita: rompia el dibujo y no ganaba velocidad (22-12-2026).
+static const uint8_t* aRueda(const uint8_t* d,size_t){ glBindBuffer(GL_ARRAY_BUFFER,0); return d; }
 static Formato fmtV(){ Formato f; f.c={{0,3,0,false},{2,2,12,false},{1,4,20,true}}; f.paso=sizeof(V); return f; }
 void vaciar(){ if(lote.empty()) return; std::vector<V> l; l.swap(lote); static const Formato f=fmtV(); if(espia) registro("[dib] sup %d sh %d tex %d n %d (%.0f,%.0f)-(%.0f,%.0f) col %02x%02x%02x%02x mez %d %d,%d niebla %d\n",act,shAct,loteT,(int)l.size(),l[0].x,l[0].y,l[2].x,l[2].y,l[0].r,l[0].g,l[0].b,l[0].a,E.mezcla,E.s,E.d,E.niebla); double t0=gMideGl?plat::segundos():0; prepara(loteT); atrib(f,aRueda((const uint8_t*)l.data(),l.size()*sizeof(V))); glDrawArrays(GL_TRIANGLES,0,(GLsizei)l.size()); glBindBuffer(GL_ARRAY_BUFFER,0); if(gMideGl) gTGl+=plat::segundos()-t0; gVert+=(int)l.size(); l.clear(); if(lote.empty()) lote.swap(l); }
 void tri(int t,const V* v,int n){ if(t!=loteT||lote.size()+n>24000){ vaciar(); loteT=t; } lote.insert(lote.end(),v,v+n); }

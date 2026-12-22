@@ -16,3 +16,13 @@
 3. El primer arranque tarda más: compila shaders y prepara texturas. Hay barra de progreso.
 
 Registro: `ux0:data/rustedmoss/registro.txt`. Cada línea empieza con los segundos desde el arranque.
+
+## Medición en la Vita .79 (PCH-2000, 22-12-2026)
+
+17 salas, 120 cuadros por sala, con la jugadora puesta por la prueba. `--salas a,b,c` elige las salas.
+
+- Rango: 28 a 44 FPS. Lógica 9–19 ms, dibujo 12–19 ms por cuadro. Ninguna llega a 55.
+- El búfer de vértices mapeado en rueda **rompía el dibujo** (pantalla casi negra) y no daba velocidad: quitado.
+- Sombreador simple y uniformes sin repetir: 1–3 % casi siempre; 9–14 % en una sala del Templo y otra de Catacumbas. Se quedan.
+- La estimación del PC era optimista en las zonas fáciles y pesimista en Laboratorio, Templo y Tierra de las hadas.
+- El recorrido no comprueba la imagen: mirar siempre una captura de la consola antes de dar por bueno un atajo de dibujo.

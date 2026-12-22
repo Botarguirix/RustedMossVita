@@ -5,3 +5,4 @@ data.win
 *.ogg
 tools/local.env
 __pycache__/
+vita/sce_sys_personal/
