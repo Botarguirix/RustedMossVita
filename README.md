@@ -14,6 +14,8 @@ En la Vita: HENkaku/Ensō y `ur0:data/libshacccg.suprx`.
 Los del juego con mando: R dispara, L salta, panel trasero derecho = gancho, panel trasero izquierdo = granada, SELECT = mapa, START = pausa. Se cambian en «Vincular teclas».
 **SELECT + START** abre el menú MODS: logros, iconos de botones, zonas táctiles de los gatillos, FPS y mods del juego.
 
+**Logros** está en el menú principal y en la pausa del juego.
+
 ## Compilar
 - PC (MSYS2 UCRT64, SDL2, bzip2): `cmake -S . -B build/pc -G Ninja && ninja -C build/pc`
 - Vita (VitaSDK, vitaGL): `cmake -S . -B build/vita -G Ninja -DCMAKE_TOOLCHAIN_FILE=$VITASDK/share/vita.toolchain.cmake && ninja -C build/vita` → `musgo.vpk`

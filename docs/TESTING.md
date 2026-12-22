@@ -35,3 +35,5 @@ Registro: `ux0:data/rustedmoss/registro.txt`. Cada línea empieza con los segund
 - Sombreador simple y uniformes sin repetir: 1–3 % casi siempre; 9–14 % en una sala del Templo y otra de Catacumbas. Se quedan.
 - La estimación del PC era optimista en las zonas fáciles y pesimista en Laboratorio, Templo y Tierra de las hadas.
 - El recorrido no comprueba la imagen: mirar siempre una captura de la consola antes de dar por bueno un atajo de dibujo.
+- Con recortes y perfil nuevo (binario sin la opción Logros): media 43,2 fps; `rm_temple_mid_0` 32,9 y `rvt_a4` 33,0 no mejoran.
+- Logros desde menú principal y pausa: abrir y volver, vistos en la .79 con capturas. Aviso emergente y «Ir al menú» tras el cambio: solo PC.

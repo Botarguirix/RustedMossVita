@@ -15,6 +15,8 @@
 - 🖥️ Recorrido de las 1374 salas, 5 pasos cada una, sin cierres. Quedan errores en salas de prueba y unos pocos en salas del juego (ver abajo).
 - 🟦 Arranca, compila los 71 shaders (uno, MSDF, se omite: el juego no lo usa), prepara las texturas y llega a `rm_start_1`. **La imagen no se ha podido ver en el emulador**: las capturas salen negras.
 - Logros: los 46, guardados en la carpeta de partidas. ✅ lista con nombres oficiales; 🖥️ aviso en pantalla. Nombres oficiales con `tools/logros_steam.py`. Comprobado forzando uno; ninguno se ha ganado jugando.
+- ✅ «Logros» es una opción del menú principal y de la pausa (antes de salir); abre y cierra la lista en la .79. El aviso emergente sale arriba al centro (🖥️). El port inserta el texto en las listas del juego y pasa el caso «salir» del 5 al 6 en memoria; en modo speedrun la pausa no lo lleva.
+- ✅ Recortes: mitad de partículas de adorno (MODS → Adornos) y dos funciones muy repetidas hechas en el motor. Con un perfil nuevo, la media en 17 salas pasa de 40,6 a 43,2 fps (33–55). El salto de dibujo se descartó: los jefes calculan vida y estados al dibujarse.
 - ✅ Menú MODS (SELECT + START), abierto en la Vita sobre el menú principal; 🖥️ cambiar y guardar sus opciones: logros, iconos PS Vita/Xbox, zonas táctiles de los gatillos, FPS y mods del juego. El juego se queda parado detrás.
 - Iconos de la Vita en «Vincular controles» (✅) y en las ayudas (🖥️), con dibujo propio para el panel trasero (L2/R2).
 - 🖥️ Mods del propio juego (carpeta `mods`): el de ejemplo, orejas de conejo a los francotiradores, se ve en 3 salas sin avisos.
@@ -22,7 +24,7 @@
 
 ## Qué falta, en orden
 1. ⬜ Oír el sonido en la consola.
-2. ⬜ Velocidad: mínimo 55 fps. Con `tools/vita_pgo.sh` la media sube a 40,6 fps (31–51). Medido en la Vita: 28–44 fps en 17 salas, ninguna llega. Hay que bajar lógica y dibujo; los atajos hechos dan 1–3 % (ver TESTING). Idea pendiente: dibujar un cuadro sí y otro no, con la lógica a 60.
+2. ⬜ Velocidad: mínimo 55 fps. Con `tools/vita_pgo.sh` la media y los recortes, la media es 43,2 fps (33–55). Medido en la Vita: 28–44 fps en 17 salas, ninguna llega. Hay que bajar lógica y dibujo; los atajos hechos dan 1–3 % (ver TESTING). Idea pendiente: dibujar un cuadro sí y otro no, con la lógica a 60.
 3. 🖥️ Recorrido de las 1374 salas con la jugadora saltando y disparando: arreglados los bloques de 108 salas `rext_`, el fondo de 159 salas, los fondos pintados del Templo (81 salas) y el menú de pausa. Los errores que quedan son de salas de desarrollo o del primer cuadro de la prueba. ⬜ Sin aclarar: `oboss_clone`.
    - 🖥️ Seis jefes aparecen, hablan y pelean; morir y volver funciona. ⬜ Gancho, guardado real, tiendas, finales y sonido sin probar.
 4. ⬜ Jugar más allá del principio: gancho, enemigos, jefes, mapa, pausa, tiendas.
