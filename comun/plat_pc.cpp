@@ -30,7 +30,7 @@ bool cuadro(Mando& m){
         m.lx=ax(SDL_CONTROLLER_AXIS_LEFTX); m.ly=ax(SDL_CONTROLLER_AXIS_LEFTY); m.rx=ax(SDL_CONTROLLER_AXIS_RIGHTX); m.ry=ax(SDL_CONTROLLER_AXIS_RIGHTY); if(ax(SDL_CONTROLLER_AXIS_TRIGGERLEFT)>.3f) b|=GAT_L; if(ax(SDL_CONTROLLER_AXIS_TRIGGERRIGHT)>.3f) b|=GAT_R; }
     m.pulsado=b&~m.b; m.b=b; return true;
 }
-void presentar(){ SDL_GL_SwapWindow(W); }
+void presentar(){ static int n=0; if(sinRaton&&++n%60){ glFlush(); return; } SDL_GL_SwapWindow(W); }
 void sinEspera(){ sinRaton=true; SDL_GL_SetSwapInterval(0); }
 void cerrar(){ SDL_Quit(); }
 double segundos(){ return SDL_GetPerformanceCounter()/(double)SDL_GetPerformanceFrequency(); }
