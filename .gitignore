@@ -1,0 +1,7 @@
+build/
+work/
+*.vpk
+data.win
+*.ogg
+tools/local.env
+__pycache__/
