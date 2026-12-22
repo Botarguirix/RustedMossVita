@@ -1,8 +1,12 @@
 # Rusted Moss en PS Vita: estado
 
-✅ visto en la Vita · 🟦 ejecutado en Vita3K · 🖥️ solo PC · ⬜ sin hacer. **Nada se ha probado aún en una consola real.**
+✅ visto en la Vita · 🟦 ejecutado en Vita3K · 🖥️ solo PC · ⬜ sin hacer. Primera prueba en una Vita real el 22-12-2026 (PCH-1001, 3.65).
 
 ## Hecho (22-12-2026)
+- ✅ En la Vita: preparación del primer arranque, idiomas, menú en español, ranura vacía, dificultad, diálogo inicial y primera sala (`rm_start_0`), moviendo al personaje.
+- ✅ Velocidad vista: menú 60 fps; `rm_start_0` unos 50–53 fps (lógica ~8 ms + dibujo ~11,5 ms); pantalla de ranuras 38 fps.
+- ✅ Con los 153 `.ogg` copiados llega al menú a 60 fps, pero el arranque tarda unos minutos, incluso con shaders (2 s) y texturas (8 s) ya preparados.
+- ✅ Primer arranque: `data.win` abre en 10 s, shaders y texturas (87 s las texturas) en unos 5 minutos.
 - 🖥️ Menú, ranuras, dificultad, diálogo y las dos primeras salas: andar, saltar, agarrarse, apuntar y disparar. Todo en español.
 - 🖥️ Superficies, mezcla, vértices, texto, tiles, los 71 shaders, colisión por píxel, mando, ratón/táctil.
 - 🖥️ Guardar y continuar partida (llamando a `save_game`; falta hacerlo desde un punto de guardado del juego).
@@ -12,13 +16,14 @@
 - Memoria: las 27 páginas de textura ocupan 84 MiB en DXT5 (la 25 y la 26 van exactas). Se preparan en la consola la primera vez.
 
 ## Qué falta, en orden
-1. ⬜ Ver la imagen y medir la velocidad en una Vita real.
-2. ⬜ Velocidad: la lógica cuesta 1,1–1,3 ms por paso en el PC. En otros ports la Vita fue 20–30 veces más lenta, así que puede no llegar a 60 fps.
+1. ⬜ Oír el sonido en la consola.
+1. ⬜ Arranque lento con la música: medir dónde se va el tiempo (sospecha sin comprobar: `audio_sound_length` abre cada `.ogg`).
+2. ⬜ Velocidad: llegar a 60 fps fijos (primera sala ~50, ranuras 38).
 3. ⬜ Revisar los errores de `otile_switcher`, `otile_distorter_wall`, `obg_draw`, `otrap_gun_1` y `oboss_clone`: pueden venir de saltar de sala sin jugar, no está demostrado.
 4. ⬜ Jugar más allá del principio: gancho, enemigos, jefes, mapa, pausa, tiendas.
 5. ⬜ Icono y LiveArea propios.
 
 ## Consolas
-Compartidas por turnos con otros ports. Pedir permiso al usuario y turno a la sesión que la tenga. Aún no se ha usado ninguna.
+Compartidas por turnos con otros ports. Pedir permiso al usuario y turno a la sesión que la tenga. Primera prueba hecha el 22-12-2026.
 
 Pruebas: [TESTING.md](TESTING.md).

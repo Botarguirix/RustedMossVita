@@ -1,12 +1,12 @@
 # RustedMossVita
 
 Runner para PS Vita que ejecuta el `data.win` **original** de Rusted Moss (Steam, App 1772830). Hace falta tu propia copia legal.
-No es oficial ni está afiliado con los autores del juego. **Todavía no es jugable**: ver [docs/ROADMAP.md](docs/ROADMAP.md).
+No es oficial ni está afiliado con los autores del juego. **En pruebas**: en una Vita arranca y se juega el principio; no se ha jugado entero. Ver [docs/ROADMAP.md](docs/ROADMAP.md).
 
 El repositorio y el VPK contienen solo el motor: ni datos, ni código, ni arte, ni música del juego.
 
 ## Copiar los archivos (tal cual, sin convertir)
-De `Steam/steamapps/common/Mose/` a `ux0:data/rustedmoss/`: `data.win`, `options.ini`, `sdl2.txt`, `controllertypes.csv`, `controllerblacklist.csv` y las carpetas `languages`, `fonts`, `light_data`, `rooms` y `Fern_custom`. Los `snd_*.ogg` harán falta cuando haya sonido.
+De `Steam/steamapps/common/Mose/` a `ux0:data/rustedmoss/`: `data.win`, `options.ini`, `sdl2.txt`, `controllertypes.csv`, `controllerblacklist.csv` y las carpetas `languages`, `fonts`, `light_data`, `rooms` y `Fern_custom`. También los `snd_*.ogg` (sonido y música).
 En la Vita: HENkaku/Ensō y `ur0:data/libshacccg.suprx`.
 
 ## Compilar
@@ -16,4 +16,4 @@ En la Vita: HENkaku/Ensō y `ur0:data/libshacccg.suprx`.
 ## Probar en PC
 `build/pc/musgo "<ruta>/data.win" [--sala N] [--pasos N] [--captura f.bmp]` · `build/pc/visor "<ruta>/data.win" [sala] [f.bmp]`
 
-*English: engine-only PS Vita runner that loads your own original Steam files. Not playable yet. No game content is included.*
+*English: engine-only PS Vita runner that loads your own original Steam files. In testing: the opening runs on real hardware. No game content is included.*
