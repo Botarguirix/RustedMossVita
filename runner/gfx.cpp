@@ -1,6 +1,7 @@
 #include "gfx.h"
 #include "../comun/gl.h"
 #include "../comun/plat.h"
+#include "dxt.h"
 #include <algorithm>
 using plat::registro;
 #ifndef __vita__
@@ -16,7 +17,7 @@ Estado E; int gDib=0,gVert=0; float M[3][16]; static Estado pu; static bool puOk
 struct Tex{ GLuint id=0; int w=0,h=0; int lin=-1,rep=-1; int64_t uso=0; size_t mem=0; };
 struct Sup{ Tex t; }; static std::map<int,Tex> pag,din; static std::map<int,Sup> sup; static GLuint blanca=0; static int64_t cuadroN=0; static size_t memP=0;
 #ifdef __vita__
-static const size_t TOPE=72u<<20;
+static const size_t TOPE=92u<<20;
 #else
 static const size_t TOPE=512u<<20;
 #endif
@@ -31,7 +32,12 @@ static GLuint compila(GLenum t,const std::string& s,std::string& e){ GLuint h=gl
 static std::string shk; static void shkLog(const char* m,shark_log_level l,int n){ if(l==SHARK_LOG_ERROR&&shk.size()<1500) shk+="linea "+std::to_string(n)+": "+(m?m:"")+"\n"; }
 // Traductor de vitaGL: quiere cada instruccion en una linea y sin comentarios; "texture" es reservada en Cg
 static std::string adapta(const std::string& s){ std::string a; for(size_t i=0;i<s.size();){ if(s[i]=='/'&&i+1<s.size()&&s[i+1]=='/'){ while(i<s.size()&&s[i]!='\n') i++; } else if(s[i]=='/'&&i+1<s.size()&&s[i+1]=='*'){ i=s.find("*/",i+2); if(i==std::string::npos) break; i+=2; } else { if(s[i]!='\r') a+=s[i]=='\t'?' ':s[i]; i++; } }
-    auto let=[](char c){ return isalnum((unsigned char)c)||c=='_'; }; for(size_t q=0;(q=a.find("texture",q))!=std::string::npos;q+=7){ if((q&&let(a[q-1]))||(q+7<a.size()&&let(a[q+7]))) continue; a.replace(q,7,"textura_"); }
+    auto let=[](char c){ return isalnum((unsigned char)c)||c=='_'; }; for(const char* re:{"texture","vector","matrix","sample","half","fixed","pass","string","technique","compile","linear","point","in_","out_"}){ size_t n=strlen(re); for(size_t q=0;(q=a.find(re,q))!=std::string::npos;q+=n){ if((q&&let(a[q-1]))||(q+n<a.size()&&let(a[q+n]))) continue; a.insert(q+n,"_rm"); } }
+    // Scribble: parametros con nombre de funcion
+    for(auto& q:std::vector<std::pair<std::string,std::string>>{{"float scale)","float esc)"},{"vec2 scale)","vec2 esc)"},{"centre + scale*(","centre + esc*("}}) for(size_t i=0;(i=a.find(q.first,i))!=std::string::npos;i+=q.second.size()) a.replace(i,q.first.size(),q.second);
+    if(a.find("flagArray[MAX_EFFECTS]")!=std::string::npos){ auto cam=[&](const std::string& x,const std::string& y){ for(size_t i=0;(i=a.find(x,i))!=std::string::npos;i+=y.size()) a.replace(i,x.size(),y); }; cam("float flagArray[MAX_EFFECTS];","float flag_0;\nfloat flag_1;\nfloat flag_2;\nfloat flag_3;\nfloat flag_4;\nfloat flag_5;\nfloat flag_6;\nfloat flag_7;\nfloat flag_8;\nfloat flag_9;\nfloat flag_10;"); for(int i=0;i<11;i++){ std::string n=std::to_string(i); cam("flagArray["+n+"]","flag_"+n); cam("flagArray[ "+n+"]","flag_"+n); } { size_t i=a.find("int ih = int(h);"),j=a.find("vec3 rgbA",i); if(i!=std::string::npos&&j!=std::string::npos) a.replace(i,j-i,"float ha = floor(h);\nfloat hb = floor(mod(h + 1.0, max_h));\nfloat c1 = dot(colour, vec4(1.0-step(0.5,ha), step(0.5,ha)-step(1.5,ha), step(1.5,ha)-step(2.5,ha), step(2.5,ha)));\nfloat c2 = dot(colour, vec4(1.0-step(0.5,hb), step(0.5,hb)-step(1.5,hb), step(1.5,hb)-step(2.5,hb), step(2.5,hb)));\n"); } /* elegir con if/else rompe el compilador de la Vita */ cam("float windowArray[2*WINDOW_COUNT], ",""); cam("fade(u_fTypewriterWindowArray, ","fade("); cam("windowArray[","u_fTypewriterWindowArray["); }
+    // variables globales que el shader modifica: en Cg serian constantes si no se marcan static
+    { int pr=0; size_t ini=0; for(size_t i=0;i<a.size();i++){ char z=a[i]; if(z=='{'||z=='(') pr++; else if(z=='}'||z==')'){ pr--; if(z=='}'&&!pr) ini=i+1; } else if(z=='\n'&&a.find_first_not_of(" \n",ini)<i&&a[a.find_first_not_of(" \n",ini)]=='#') ini=i+1; else if(z==';'&&!pr){ size_t j=a.find_first_not_of(" \n",ini); for(const char* t:{"float ","vec2 ","vec3 ","vec4 ","int ","mat4 ","bool "}) if(!a.compare(j,strlen(t),t)&&a.substr(j,i-j).find('(')==std::string::npos){ a.insert(j,"static "); i+=7; break; } ini=i+1; } } }
     std::string o,c; int par=0; size_t p=0; while(p<a.size()){ size_t f=a.find('\n',p); if(f==std::string::npos) f=a.size(); std::string l=a.substr(p,f-p); p=f+1; size_t i=l.find_first_not_of(' '); if(i==std::string::npos) continue; l=l.substr(i,l.find_last_not_of(' ')-i+1); if(l[0]=='#'){ if(!c.empty()){ o+=c+"\n"; c.clear(); par=0; } o+=l+"\n"; continue; } c+=(c.empty()?"":" ")+l; for(char z:l) par+=z=='('?1:z==')'?-1:0; if(par==0&&strchr(";{})",c.back())){ o+=c+"\n"; c.clear(); } } return o+c+"\n"; }
 #else
 static std::string adapta(const std::string& s){ return "#version 100\n"+s; }
@@ -64,9 +70,39 @@ bool iniciar(){
 #endif
     glDisable(GL_CULL_FACE); glDisable(GL_DEPTH_TEST); glEnable(GL_BLEND); uint8_t b[64]; memset(b,255,64); blanca=hazTex(4,4,b); std::string e; if(!enlaza(base,VS,FS,e)){ registro("[gl] shader base: %s\n",e.c_str()); return false; } bNie=glGetUniformLocation(base.id,"niebla"); bCor=glGetUniformLocation(base.id,"corte");
     for(auto& m:M){ memset(m,0,64); m[0]=m[5]=m[10]=m[15]=1; } return true; }
+// ---- paginas comprimidas: DXT5 propio, hecho una vez en la consola y guardado en cache/. Si una pagina pierde demasiado se queda exacta.
+struct CabP{ uint32_t marca,w,h,fmt; }; static const uint32_t MARCA=0x31504d52;
+static bool dxtOn(){
+#ifdef __vita__
+    return true;
+#else
+    static const bool b=getenv("RM_DXT")!=nullptr; return b;
+#endif
+}
+static std::string rutaP(int t){ char b[40]; snprintf(b,40,"cache/pag_%02d.bin",t); return plat::guardado(b); }
+static bool leeP(int t,CabP& c,std::vector<uint8_t>* o){ FILE* f=fopen(rutaP(t).c_str(),"rb"); if(!f) return false; setvbuf(f,nullptr,_IONBF,0); bool ok=fread(&c,1,sizeof c,f)==sizeof c&&c.marca==MARCA&&(int)c.w==R.D.tex[t].w&&(int)c.h==R.D.tex[t].h; size_t n=(size_t)c.w*c.h*(c.fmt?1:4); if(ok){ if(o){ o->resize(n); ok=fread(o->data(),1,n,f)==n; } else { fseek(f,0,SEEK_END); ok=(size_t)ftell(f)==n+sizeof c; } } fclose(f); return ok; }
+static bool haceP(int t){ std::vector<uint8_t> p,o; int w,h; if(!R.D.textura(t,p,w,h)) return false; CabP c{MARCA,(uint32_t)w,(uint32_t)h,0}; if(w>=256&&!(w&3)&&!(h&3)){ o.resize((size_t)w*h); dxt::filas(p.data(),w,0,h,o.data()); size_t vis=0,mal=0; uint8_t q[16][4]; for(int y=0;y<h;y+=8) for(int x=0;x<w;x+=4){ dxt::abreBloque(&o[((size_t)y/4*(w/4)+x/4)*16],q); for(int i=0;i<16;i++){ const uint8_t* z=&p[((size_t)(y+i/4)*w+x+i%4)*4]; if(!z[3]) continue; vis++; for(int j=0;j<3;j++) if(abs(z[j]-q[i][j])>16){ mal++; break; } } } if(mal*100<=vis*2) c.fmt=1; }
+    std::string a=rutaP(t),b=a+".tmp"; FILE* f=fopen(b.c_str(),"wb"); if(!f) return false; setvbuf(f,nullptr,_IONBF,0); auto& d=c.fmt?o:p; bool ok=fwrite(&c,1,sizeof c,f)==sizeof c&&fwrite(d.data(),1,d.size(),f)==d.size(); ok&=fclose(f)==0; if(ok){ remove(a.c_str()); ok=rename(b.c_str(),a.c_str())==0; } if(!ok) remove(b.c_str()); return ok; }
+static GLuint hazDxt(int w,int h,std::vector<uint8_t>& d){
+#ifdef __vita__
+    GLuint t; glGenTextures(1,&t); glBindTexture(GL_TEXTURE_2D,t); glCompressedTexImage2D(GL_TEXTURE_2D,0,GL_COMPRESSED_RGBA_S3TC_DXT5_EXT,w,h,0,(GLsizei)d.size(),d.data()); glTexParameteri(GL_TEXTURE_2D,GL_TEXTURE_MIN_FILTER,GL_NEAREST); glTexParameteri(GL_TEXTURE_2D,GL_TEXTURE_MAG_FILTER,GL_NEAREST); glTexParameteri(GL_TEXTURE_2D,GL_TEXTURE_WRAP_S,GL_CLAMP_TO_EDGE); glTexParameteri(GL_TEXTURE_2D,GL_TEXTURE_WRAP_T,GL_CLAMP_TO_EDGE); return t;
+#else
+    std::vector<uint8_t> p((size_t)w*h*4); uint8_t q[16][4]; for(int y=0;y<h;y+=4) for(int x=0;x<w;x+=4){ dxt::abreBloque(&d[((size_t)y/4*(w/4)+x/4)*16],q); for(int j=0;j<4;j++) memcpy(&p[((size_t)(y+j)*w+x)*4],q[j*4],16); } return hazTex(w,h,p.data());
+#endif
+}
+static void barra(float k,uint8_t r,uint8_t g,uint8_t b){ plat::Mando m; plat::cuadro(m); cuadroNuevo(); E=Estado(); shader(-1); limpiar(0x0a0d08,1); orto(0,0,960,544); auto c=[](float x,float y,float w,float h,uint8_t r,uint8_t g,uint8_t b){ V v[6]={{x,y,0,0,0,r,g,b,255},{x+w,y,0,1,0,r,g,b,255},{x+w,y+h,0,1,1,r,g,b,255},{x,y,0,0,0,r,g,b,255},{x+w,y+h,0,1,1,r,g,b,255},{x,y+h,0,0,1,r,g,b,255}}; tri(-1,v,6); }; c(238,260,484,24,64,76,70); c(240,262,480,20,8,13,10); if(k>0) c(242,264,476*k,16,r,g,b); vaciar(); plat::presentar(); }
+static Tex* resuelve(int t);
+#ifdef __vita__
+// Todos los shaders se compilan en el primer arranque; despues salen de cache/ en milisegundos
+static void preparaSh(){ int n=(int)R.D.sha.size(),mal=0; double t=plat::segundos(); if((int)prog.size()<n) prog.resize(n); for(int i=0;i<n;i++){ barra((float)i/n,90,120,190); if(R.D.sha[i]=="__shd_scribble_msdf"){ prog[i].estado=2; continue; } /* letras MSDF: el juego no las usa y el compilador se rompe */ if(P(i).estado!=1) mal++; } registro("[shader] %d preparados en %.1f s, %d mal\n",n,plat::segundos()-t,mal); }
+#else
+static void preparaSh(){}
+#endif
+void prepara(){ if(!dxtOn()) return; preparaSh(); plat::carpeta(plat::guardado("cache")); int n=(int)R.D.tex.size(); std::vector<int> f; CabP c; for(int i=0;i<n;i++) if(!leeP(i,c,nullptr)) f.push_back(i); double t=plat::segundos(); for(size_t i=0;i<f.size();i++){ barra((float)i/f.size(),190,128,50); if(!haceP(f[i])) registro("[tex] no se pudo guardar la pagina %d\n",f[i]); } if(!f.empty()) registro("[tex] %d paginas preparadas en %.1f s\n",(int)f.size(),plat::segundos()-t);
+    t=plat::segundos(); for(int i=0;i<n;i++){ barra((float)i/n,90,165,100); resuelve(i); } registro("[tex] %d paginas cargadas en %.1f s, %d MiB\n",n,plat::segundos()-t,(int)(memP>>20)); }
 static Tex* resuelve(int t){ if(t>=SUP){ auto i=sup.find(t-SUP); return i==sup.end()?nullptr:&i->second.t; } if(t>=DIN){ auto i=din.find(t); return i==din.end()?nullptr:&i->second; } if(t<0||t>=(int)R.D.tex.size()) return nullptr; Tex& x=pag[t]; x.uso=cuadroN; if(x.id) return &x;
-    double t0=plat::segundos(); std::vector<uint8_t> p; int w,h; if(!R.D.textura(t,p,w,h)){ registro("[tex] pagina %d no se puede leer\n",t); pag.erase(t); return nullptr; } size_t m=(size_t)w*h*4; while(memP+m>TOPE){ auto v=pag.end(); for(auto i=pag.begin();i!=pag.end();++i) if(i->second.id&&i->second.uso<cuadroN&&(v==pag.end()||i->second.uso<v->second.uso)) v=i; if(v==pag.end()) break; glDeleteTextures(1,&v->second.id); memP-=v->second.mem; registro("[tex] suelta pagina %d\n",v->first); pag.erase(v); }
-    x.id=hazTex(w,h,p.data()); x.w=w; x.h=h; x.mem=m; memP+=m; registro("[tex] pagina %d %dx%d en %.0f ms, %d MiB\n",t,w,h,(plat::segundos()-t0)*1000,(int)(memP>>20)); return &x; }
+    double t0=plat::segundos(); std::vector<uint8_t> p; int w=R.D.tex[t].w,h=R.D.tex[t].h; CabP cp{}; if(!(dxtOn()&&leeP(t,cp,&p))&&(cp.fmt=0,!R.D.textura(t,p,w,h))){ registro("[tex] pagina %d no se puede leer\n",t); pag.erase(t); return nullptr; } size_t m=(size_t)w*h*(cp.fmt?1:4); while(memP+m>TOPE){ auto v=pag.end(); for(auto i=pag.begin();i!=pag.end();++i) if(i->second.id&&i->second.uso<cuadroN&&(v==pag.end()||i->second.uso<v->second.uso)) v=i; if(v==pag.end()) break; glDeleteTextures(1,&v->second.id); memP-=v->second.mem; registro("[tex] suelta pagina %d\n",v->first); pag.erase(v); }
+    x.id=cp.fmt?hazDxt(w,h,p):hazTex(w,h,p.data()); x.w=w; x.h=h; x.mem=m; memP+=m; registro("[tex] pagina %d %dx%d en %.0f ms, %d MiB\n",t,w,h,(plat::segundos()-t0)*1000,(int)(memP>>20)); return &x; }
 size_t memTex(){ return memP; }
 bool tam(int t,int& w,int& h){ if(t>=0&&t<(int)R.D.tex.size()){ w=R.D.tex[t].w; h=R.D.tex[t].h; return true; } Tex* x=t<0?nullptr:resuelve(t); if(!x){ w=h=4; return false; } w=x->w; h=x->h; return true; }
 int nueva(int w,int h,const uint8_t* p){ static int sig=DIN; vaciar(); Tex t; t.id=hazTex(w,h,p); t.w=w; t.h=h; din[sig]=t; return sig++; }
@@ -114,5 +150,5 @@ void ponI(int u,int v){ if(usa(u)) glUniform1i(uni[u].loc,v); } void ponM(int u,
 void etapa(int e,int t){ if(e<1||e>7||etapaT[e]==t) return; vaciar(); etapaT[e]=t; }
 void enviar(int prim,const Formato& f,const uint8_t* d,int n,int tex,unsigned& vbo,bool fijo){ if(n<1) return; vaciar(); if(espia) registro("[dib] sup %d sh %d tex %d enviar prim %d n %d paso %d\n",act,shAct,tex,prim,n,f.paso); if(espia&&getenv("RM_VERT")) for(int i=0;i<n;i+=6){ char z[400]; int m=0; const float* q=(const float*)(d+(size_t)i*f.paso); for(int j=0;j<f.paso/4&&m<360;j++) m+=snprintf(z+m,400-m," %.5g",q[j]); registro("  %s\n",z); } prepara(tex); if(fijo&&!vbo){ GLuint b; glGenBuffers(1,&b); glBindBuffer(GL_ARRAY_BUFFER,b); glBufferData(GL_ARRAY_BUFFER,(GLsizeiptr)f.paso*n,d,GL_STATIC_DRAW); vbo=b; } glBindBuffer(GL_ARRAY_BUFFER,fijo?vbo:0); atrib(f,fijo?nullptr:d); static const GLenum p[]={0,GL_POINTS,GL_LINES,GL_LINE_STRIP,GL_TRIANGLES,GL_TRIANGLE_STRIP,GL_TRIANGLE_FAN}; glDrawArrays(p[prim>0&&prim<7?prim:4],0,n); glBindBuffer(GL_ARRAY_BUFFER,0); gVert+=n; }
 void borrarVbo(unsigned v){ if(v){ GLuint b=v; glDeleteBuffers(1,&b); } }
-void cuadroNuevo(){ cuadroN++; act=-1; pila.clear(); destinoReal(); }
+void cuadroNuevo(){ static const bool ver=getenv("RM_PAG")!=nullptr; if(ver){ static int sl=-1; static std::map<int,int> u; if(sl!=R.sala){ if(sl>=0){ std::string z; for(auto& q:u) z+=" "+std::to_string(q.first); registro("[pag] sala %d:%s\n",sl,z.c_str()); } u.clear(); sl=R.sala; } for(auto& q:pag) if(q.second.uso==cuadroN) u[q.first]++; } cuadroN++; act=-1; pila.clear(); destinoReal(); }
 }

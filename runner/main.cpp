@@ -10,16 +10,22 @@ void sonidoFuera(); void perfil(bool);
 static void mirar(const std::string& q){ static std::map<std::string,std::string> antes; size_t p=0; while(p<q.size()){ size_t f=q.find(',',p); if(f==std::string::npos) f=q.size(); std::string s=q.substr(p,f-p); p=f+1; size_t d=s.find('.'); if(d==std::string::npos) continue; std::string o=s.substr(0,d),n=s.substr(d+1); Obj* z=nullptr; if(o=="global") z=R.global.obj(); else for(auto& i:R.insts) if(R.D.obj[((Inst*)i.b)->o].n==o){ z=(Obj*)i.b; break; } std::string t="-"; if(z) try{ t=R.leer(z,R.id(n),true).str().substr(0,160); }catch(...){ t="?"; } if(antes[s]!=t){ antes[s]=t; registro("[mira] paso %d %s = %s\n",(int)R.pasos,s.c_str(),t.c_str()); } } }
 static void guiado(const std::string& g,int paso,Mando& m){ static uint32_t antes=0; if(g.empty()) return; static const std::pair<const char*,uint32_t> B[]={{"ARR",ARR},{"ABA",ABA},{"IZQ",IZQ},{"DER",DER},{"CRUZ",CRUZ},{"CIRC",CIRC},{"CUAD",CUAD},{"TRI",TRI},{"L",BOT_L},{"R",BOT_R},{"START",START},{"SELECT",SELECT},{"L2",GAT_L},{"R2",GAT_R}}; uint32_t b=0; size_t p=0; m.rx=m.ry=0; m.mb=0; while(p<g.size()){ size_t f=g.find(',',p); if(f==std::string::npos) f=g.size(); std::string s=g.substr(p,f-p); p=f+1; size_t e=s.find('='),d=s.find(':'); if(e==std::string::npos) continue; int i=atoi(s.c_str()),n=d==std::string::npos?3:atoi(s.c_str()+d+1); std::string k=s.substr(e+1,(d==std::string::npos?s.size():d)-e-1); { size_t r=s.find('*'); if(r!=std::string::npos){ int v=atoi(s.c_str()+r+1),c=std::max(1,atoi(s.c_str()+s.find('/',r)+1)); if(paso>=i&&paso<i+v*c) i+=(paso-i)/c*c; } } if(paso>=i&&paso<i+n){ for(auto& x:B) if(k==x.first) b|=x.second; if(k[0]=='@'){ m.mx=(float)atof(k.c_str()+1); size_t y=k.find('x'); if(y!=std::string::npos) m.my=(float)atof(k.c_str()+y+1); m.mb=1; } if(k=="RDER") m.rx=1; if(k=="RIZQ") m.rx=-1; if(k=="RARR") m.ry=-1; if(k=="RABA") m.ry=1; if(k=="LDER") m.lx=1; if(k=="LIZQ") m.lx=-1; } } m.pulsado=b&~antes; m.b=b; antes=b; }
 int main(int n,char** v){ std::string ruta,e; int pasos=0,sala=0; const char* cap=nullptr; int cada=0,espia=-1; std::string guion,mira; int gp=0,g0=0,g1=0,gn=4; (void)cada;
+std::vector<std::string> ar;
 #ifdef __vita__
-    (void)n;(void)v; ruta=guardado("data.win");
+    // prueba.txt (opcional): las mismas opciones que en PC, una por linea
+    (void)n;(void)v; ruta=guardado("data.win"); if(FILE* f=fopen(guardado("prueba.txt").c_str(),"r")){ char l[1024]; while(fgets(l,sizeof l,f)){ std::string s=l; while(!s.empty()&&(unsigned char)s.back()<=32) s.pop_back(); if(!s.empty()) ar.push_back(s); } fclose(f); }
 #else
-    if(n<2){ puts("uso: musgo data.win [--pasos N] [--sala N] [--captura f.bmp]"); return 2; } ruta=v[1]; for(int i=2;i+1<n;i+=2){ std::string o=v[i]; if(o=="--pasos") pasos=atoi(v[i+1]); if(o=="--sala") sala=atoi(v[i+1]); if(o=="--captura") cap=v[i+1]; if(o=="--cada") cada=atoi(v[i+1]); if(o=="--espia") espia=atoi(v[i+1]); if(o=="--mando") guion=v[i+1]; if(o=="--mira") mira=v[i+1]; if(o=="--gira") sscanf(v[i+1],"%d,%d,%d,%d",&gp,&g0,&g1,&gn); } if(pasos) sinEspera();
+    if(n<2){ puts("uso: musgo data.win [--pasos N] [--sala N] [--captura f.bmp]"); return 2; } ruta=v[1]; for(int i=2;i<n;i++) ar.push_back(v[i]);
+#endif
+    for(size_t i=0;i+1<ar.size();i+=2){ std::string o=ar[i]; const char* w=ar[i+1].c_str(); if(o=="--pasos") pasos=atoi(w); if(o=="--sala") sala=atoi(w); if(o=="--captura") cap=w; if(o=="--cada") cada=atoi(w); if(o=="--espia") espia=atoi(w); if(o=="--mando") guion=w; if(o=="--mira") mira=w; if(o=="--gira") sscanf(w,"%d,%d,%d,%d",&gp,&g0,&g1,&gn); }
+#ifndef __vita__
+    if(pasos) sinEspera();
 #endif
     if(!iniciar("Runner")) return 1; double t=segundos(); if(!R.abrir(ruta,e)){ registro("[error] %s\n",e.c_str()); Mando m; for(int i=0;i<300&&cuadro(m);i++){ limpiar(.4f,.05f,.05f); presentar(); } cerrar(); return 1; } registro("[datos] abierto en %.2f s\n",segundos()-t);
 #ifdef PERFIL
     perfil(false);
 #endif
-    if(!gfx::iniciar()){ registro("[error] sin graficos\n"); cerrar(); return 1; } t=segundos(); R.globales(); registro("[vm] globales en %.2f s\n",segundos()-t); R.entrar(sala); Mando m; double tl=0,td=0,tp=0; int64_t i0=R.instr;
+    if(!gfx::iniciar()){ registro("[error] sin graficos\n"); cerrar(); return 1; } gfx::prepara(); t=segundos(); R.globales(); registro("[vm] globales en %.2f s\n",segundos()-t); R.entrar(sala); Mando m; double tl=0,td=0,tp=0; int64_t i0=R.instr;
     
     while(!R.fin&&cuadro(m)){
 #ifdef PERFIL

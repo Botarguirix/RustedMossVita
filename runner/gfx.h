@@ -10,7 +10,7 @@ struct Campo{ int uso,n,desp; bool byte; };          // uso: 0 posicion 1 color 
 struct Formato{ std::vector<Campo> c; int paso=0; };
 extern Estado E;                                    // tras cambiarlo: tocado()
 extern int gDib,gVert; extern bool espia;           // espia: apunta cada dibujo en el registro
-bool iniciar();
+bool iniciar(); void prepara();
 void tocado();                                      // vacia el lote antes de cambiar un estado
 void vaciar();
 void tri(int tex,const V* v,int n);

@@ -2,18 +2,23 @@
 #include <vitaGL.h>
 #include <psp2/ctrl.h>
 #include <psp2/touch.h>
+#include <psp2/display.h>
 #include <psp2/kernel/clib.h>
 #include <psp2/audioout.h>
 #include <psp2/kernel/threadmgr.h>
 #include <psp2/kernel/processmgr.h>
 #include <psp2/io/stat.h>
+#include <psp2/io/fcntl.h>
 #include <psp2/power.h>
+#include <malloc.h>
 #include <cstdarg>
 #include <cstdio>
 #include <cstring>
+#include <vector>
 #ifndef CARPETA
 #define CARPETA "ux0:data/rustedmoss"
 #endif
+int _newlib_heap_size_user=128*1024*1024; unsigned int sceUserMainThreadStackSize=4*1024*1024;
 namespace plat {
 #include "plat_gl.inc"
 // La Vita no tiene L2/R2: mitad izquierda y derecha del panel trasero. El delantero hace de raton.
@@ -21,8 +26,9 @@ namespace plat {
 static int tactil=2;
 static void(*M)(int16_t*,int);
 void registro(const char* f,...){ va_list a; char b[1024]; va_start(a,f); vsnprintf(b,sizeof b,f,a); va_end(a); sceClibPrintf("%s",b);
-    static FILE* h=nullptr; if(!h) h=fopen(CARPETA "/registro.txt","w"); if(h){ fputs(b,h); fflush(h); } }
+    static bool ya=false; SceUID h=sceIoOpen(CARPETA "/registro.txt",SCE_O_WRONLY|SCE_O_CREAT|(ya?SCE_O_APPEND:SCE_O_TRUNC),0666); ya=true; if(h>=0){ sceIoWrite(h,b,strlen(b)); sceIoClose(h); } }
 bool iniciar(const char*){
+    scePowerSetArmClockFrequency(444); scePowerSetBusClockFrequency(222); scePowerSetGpuClockFrequency(222); scePowerSetGpuXbarClockFrequency(166); sceKernelChangeThreadCpuAffinityMask(sceKernelGetThreadId(),SCE_KERNEL_CPU_MASK_USER_0);
     sceIoMkdir("ux0:data",0777); sceIoMkdir(CARPETA,0777); sceIoMkdir(CARPETA "/partidas",0777); sceIoMkdir(CARPETA "/cache",0777);
     SceIoStat st; if(sceIoGetstat("ur0:data/libshacccg.suprx",&st)<0 && sceIoGetstat("ur0:data/external/libshacccg.suprx",&st)<0) registro("[aviso] falta ur0:data/libshacccg.suprx\n");
     sceTouchSetSamplingState(SCE_TOUCH_PORT_FRONT,SCE_TOUCH_SAMPLING_STATE_START); sceTouchSetSamplingState(SCE_TOUCH_PORT_BACK,SCE_TOUCH_SAMPLING_STATE_START); if(FILE* f=fopen(CARPETA "/tactil.txt","r")){ if(fscanf(f,"%d",&tactil)!=1) tactil=2; fclose(f); }
@@ -41,13 +47,17 @@ bool cuadro(Mando& m){
 void presentar(){ vglSwapBuffers(GL_FALSE); }
 void sinEspera(){}
 void cerrar(){ sceKernelExitProcess(0); }
+static int arranca(SceSize,void* a){ (*(void(**)())a)(); return sceKernelExitDeleteThread(0); }
+void hilo(void(*f)(),int n){ int t=sceKernelCreateThread("carga",arranca,0x10000100+8,0x20000,0,SCE_KERNEL_CPU_MASK_USER_0<<n,nullptr); if(t>=0) sceKernelStartThread(t,sizeof f,&f); }
+void duerme(int ms){ sceKernelDelayThread(ms*1000); }
+Cerrojo::Cerrojo(){ auto* w=(SceKernelLwMutexWork*)memalign(16,sizeof(SceKernelLwMutexWork)); sceKernelCreateLwMutex(w,"candado",2,0,nullptr); p=w; } void Cerrojo::lock(){ sceKernelLockLwMutex((SceKernelLwMutexWork*)p,1,nullptr); } void Cerrojo::unlock(){ sceKernelUnlockLwMutex((SceKernelLwMutexWork*)p,1); }
 double segundos(){ return sceKernelGetProcessTimeWide()/1e6; }
-static int hilo(SceSize,void*){ int p=sceAudioOutOpenPort(SCE_AUDIO_OUT_PORT_TYPE_MAIN,1024,48000,SCE_AUDIO_OUT_MODE_STEREO); if(p<0) return 0;
+static int hiloSon(SceSize,void*){ int p=sceAudioOutOpenPort(SCE_AUDIO_OUT_PORT_TYPE_MAIN,1024,48000,SCE_AUDIO_OUT_MODE_STEREO); if(p<0) return 0;
     static int16_t b[2][2048]; for(int i=0;;i^=1){ M(b[i],1024); sceAudioOutOutput(p,b[i]); } }
-void sonido(void(*f)(int16_t*,int)){ M=f; int t=sceKernelCreateThread("sonido",hilo,0x10000100-20,0x10000,0,0,nullptr); if(t>=0) sceKernelStartThread(t,0,nullptr); }
+void sonido(void(*f)(int16_t*,int)){ M=f; int t=sceKernelCreateThread("sonido",hiloSon,0x10000100-20,0x10000,0,SCE_KERNEL_CPU_MASK_USER_1,nullptr); if(t>=0) sceKernelStartThread(t,0,nullptr); }
 std::string recurso(const char* n){ return std::string("app0:")+n; }
 std::string guardado(const char* n){ return std::string(CARPETA "/")+n; }
 std::string partida(const char* n){ return guardado((std::string("partidas/")+n).c_str()); }
 void carpeta(const std::string& r){ for(size_t i=1;i<=r.size();i++) if(i==r.size()||r[i]=='/'||r[i]=='\\') if(r[i-1]!=':'&&r[i-1]!='/') sceIoMkdir(r.substr(0,i).c_str(),0777); }
-bool captura(const char*){ return false; }
+bool captura(const char* r){ static std::vector<uint8_t> o(960*544*3+54); presentar(); for(int i=0;i<4;i++) sceDisplayWaitVblankStart(); SceDisplayFrameBuf fb{}; fb.size=sizeof fb; if(sceDisplayGetFrameBuf(&fb,SCE_DISPLAY_SETBUF_NEXTFRAME)<0||!fb.base) return false; uint8_t c[54]={'B','M'}; auto u=[&](int i,uint32_t v){ memcpy(c+i,&v,4); }; u(2,(uint32_t)o.size()); u(10,54); u(14,40); u(18,960); u(22,544); c[26]=1; c[28]=24; memcpy(o.data(),c,54); for(int y=0;y<544;y++) for(int x=0;x<960;x++){ const uint8_t* q=(const uint8_t*)fb.base+((size_t)(543-y)*fb.pitch+x)*4; uint8_t* z=&o[54+((size_t)y*960+x)*3]; z[0]=q[2]; z[1]=q[1]; z[2]=q[0]; } SceUID h=sceIoOpen(guardado(r).c_str(),SCE_O_WRONLY|SCE_O_CREAT|SCE_O_TRUNC,0666); if(h<0) return false; sceIoWrite(h,o.data(),o.size()); sceIoClose(h); return true; }
 }
