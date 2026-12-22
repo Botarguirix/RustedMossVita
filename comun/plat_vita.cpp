@@ -32,7 +32,7 @@ bool iniciar(const char*){
     sceIoMkdir("ux0:data",0777); sceIoMkdir(CARPETA,0777); sceIoMkdir(CARPETA "/partidas",0777); sceIoMkdir(CARPETA "/cache",0777);
     SceIoStat st; if(sceIoGetstat("ur0:data/libshacccg.suprx",&st)<0 && sceIoGetstat("ur0:data/external/libshacccg.suprx",&st)<0) registro("[aviso] falta ur0:data/libshacccg.suprx\n");
     sceTouchSetSamplingState(SCE_TOUCH_PORT_FRONT,SCE_TOUCH_SAMPLING_STATE_START); sceTouchSetSamplingState(SCE_TOUCH_PORT_BACK,SCE_TOUCH_SAMPLING_STATE_START); if(FILE* f=fopen(CARPETA "/tactil.txt","r")){ if(fscanf(f,"%d",&tactil)!=1) tactil=2; fclose(f); }
-    sceCtrlSetSamplingMode(SCE_CTRL_MODE_ANALOG_WIDE); vglInitExtended(0,960,544,8*1024*1024,SCE_GXM_MULTISAMPLE_NONE); vglWaitVblankStart(GL_TRUE);
+    sceCtrlSetSamplingMode(SCE_CTRL_MODE_ANALOG_WIDE); vglSetupRenderTargetScenesNum(1,4); /* mas escenas por cuadro en superficies (Momodora: ~10 ms menos de espera) */ vglInitExtended(0,960,544,8*1024*1024,SCE_GXM_MULTISAMPLE_NONE); vglWaitVblankStart(GL_TRUE);
     glViewport(0,0,960,544); glBase(); return true;
 }
 bool cuadro(Mando& m){

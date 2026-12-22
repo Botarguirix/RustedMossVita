@@ -18,7 +18,7 @@
 
 ## Qué falta, en orden
 1. ⬜ Oír el sonido en la consola.
-2. ⬜ Velocidad: llegar a 60 fps fijos (primera sala ~50, ranuras 38).
+2. ⬜ Velocidad: mínimo 55 fps. Estimado desde el PC (1374 salas): 159 llegarían, 699 quedarían en 30–55 y 516 por debajo de 30. Primera tanda de atajos hecha (vértices en memoria de la gráfica, matrices sin repetir, shader sin `discard`, LTO): 🖥️ compila y se ve igual; ⬜ sin medir en la Vita.
 3. ⬜ Revisar los errores de `otile_switcher`, `otile_distorter_wall`, `obg_draw`, `otrap_gun_1` y `oboss_clone`: pueden venir de saltar de sala sin jugar, no está demostrado.
 4. ⬜ Jugar más allá del principio: gancho, enemigos, jefes, mapa, pausa, tiendas.
 5. ⬜ Icono y LiveArea propios.
