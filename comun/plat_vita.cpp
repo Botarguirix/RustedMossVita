@@ -50,6 +50,19 @@ void cerrar(){ sceKernelExitProcess(0); }
 static int arranca(SceSize,void* a){ (*(void(**)())a)(); return sceKernelExitDeleteThread(0); }
 void hilo(void(*f)(),int n){ int t=sceKernelCreateThread("carga",arranca,0x10000100+8,0x20000,0,SCE_KERNEL_CPU_MASK_USER_0<<n,nullptr); if(t>=0) sceKernelStartThread(t,sizeof f,&f); }
 void duerme(int ms){ sceKernelDelayThread(ms*1000); }
+#ifdef PGO_GEN
+}
+// Vuelca las medidas del compilador a un solo archivo; en el PC: gcov-tool merge-stream
+// gcov.h no viene en VitaSDK: se declaran las dos funciones de libgcov que se usan
+struct gcov_info; extern "C" void __gcov_info_to_gcda(const gcov_info*,void(*)(const char*,void*),void(*)(const void*,unsigned,void*),void*(*)(unsigned,void*),void*); extern "C" void __gcov_filename_to_gcfn(const char*,void(*)(const void*,unsigned,void*),void*);
+#include <cstdlib>
+extern "C" const struct gcov_info* const __start_gcov_info[]; extern "C" const struct gcov_info* const __stop_gcov_info[];
+static void pgoDatos(const void* d,unsigned n,void* f){ fwrite(d,1,n,(FILE*)f); }
+static void pgoNombre(const char* n,void* f){ __gcov_filename_to_gcfn(n,pgoDatos,f); }
+static void* pgoPide(unsigned n,void*){ return malloc(n); }
+namespace plat {
+void pgoVuelca(){ FILE* f=fopen(CARPETA "/pgo.bin","wb"); if(!f) return; for(auto* p=__start_gcov_info;p!=__stop_gcov_info;++p) __gcov_info_to_gcda(*p,pgoNombre,pgoDatos,pgoPide,f); fclose(f); registro("[pgo] medidas guardadas\n"); }
+#endif
 Cerrojo::Cerrojo(){ auto* w=(SceKernelLwMutexWork*)memalign(16,sizeof(SceKernelLwMutexWork)); sceKernelCreateLwMutex(w,"candado",2,0,nullptr); p=w; } void Cerrojo::lock(){ sceKernelLockLwMutex((SceKernelLwMutexWork*)p,1,nullptr); } void Cerrojo::unlock(){ sceKernelUnlockLwMutex((SceKernelLwMutexWork*)p,1); }
 double segundos(){ return sceKernelGetProcessTimeWide()/1e6; }
 static int hiloSon(SceSize,void*){ int p=sceAudioOutOpenPort(SCE_AUDIO_OUT_PORT_TYPE_MAIN,1024,48000,SCE_AUDIO_OUT_MODE_STEREO); if(p<0) return 0;

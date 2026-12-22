@@ -22,7 +22,7 @@
 
 ## Qué falta, en orden
 1. ⬜ Oír el sonido en la consola.
-2. ⬜ Velocidad: mínimo 55 fps. Medido en la Vita: 28–44 fps en 17 salas, ninguna llega. Hay que bajar lógica y dibujo; los atajos hechos dan 1–3 % (ver TESTING). Idea pendiente: dibujar un cuadro sí y otro no, con la lógica a 60.
+2. ⬜ Velocidad: mínimo 55 fps. Con `tools/vita_pgo.sh` la media sube a 40,6 fps (31–51). Medido en la Vita: 28–44 fps en 17 salas, ninguna llega. Hay que bajar lógica y dibujo; los atajos hechos dan 1–3 % (ver TESTING). Idea pendiente: dibujar un cuadro sí y otro no, con la lógica a 60.
 3. 🖥️ Recorrido de las 1374 salas con la jugadora saltando y disparando: arreglados los bloques de 108 salas `rext_`, el fondo de 159 salas, los fondos pintados del Templo (81 salas) y el menú de pausa. Los errores que quedan son de salas de desarrollo o del primer cuadro de la prueba. ⬜ Sin aclarar: `oboss_clone`.
    - 🖥️ Seis jefes aparecen, hablan y pelean; morir y volver funciona. ⬜ Gancho, guardado real, tiendas, finales y sonido sin probar.
 4. ⬜ Jugar más allá del principio: gancho, enemigos, jefes, mapa, pausa, tiendas.

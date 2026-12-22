@@ -17,6 +17,18 @@ if(VITA)
   add_executable(musgo ${NUCLEO} comun/plat_vita.cpp)
   target_compile_definitions(musgo PRIVATE CARPETA="ux0:data/rustedmoss")
   set_property(TARGET musgo PROPERTY INTERPROCEDURAL_OPTIMIZATION TRUE)
+  # Optimizacion guiada por medidas de la propia consola (docs/TESTING.md): -DPGO=gen, medir, -DPGO=use
+  set(PGO "" CACHE STRING "gen o use")
+  if(PGO STREQUAL "gen")
+    target_compile_options(musgo PRIVATE -fprofile-arcs -fno-profile-values -fprofile-info-section=gcov_info)
+    target_compile_definitions(musgo PRIVATE PGO_GEN)
+    target_link_options(musgo PRIVATE -fprofile-arcs -fno-profile-values -fprofile-info-section=gcov_info)
+    list(APPEND LIBS gcov c)
+  elseif(PGO STREQUAL "use")
+    set_property(TARGET musgo PROPERTY INTERPROCEDURAL_OPTIMIZATION FALSE)  # con las medidas, lto1 de GCC 15 se cae
+    target_compile_options(musgo PRIVATE -fprofile-use -fno-profile-values -fprofile-partial-training -Wno-missing-profile -Wno-coverage-mismatch)
+    target_link_options(musgo PRIVATE -fprofile-use -fno-profile-values -fprofile-partial-training)
+  endif()
   # Arte del usuario (icono y LiveArea): fuera de git; sin el, el VPK sale con lo basico
   set(ARTE ${CMAKE_SOURCE_DIR}/vita/sce_sys_personal)
   if(EXISTS ${ARTE}/icon0.png)

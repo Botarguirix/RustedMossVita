@@ -17,7 +17,7 @@ unsigned textura(int w,int h,const uint8_t* rgba,bool suave=false);
 void borrarTextura(unsigned t);
 void triangulos(const Vert* v,int n,unsigned tex);   // coordenadas 960x544; tex 0 = color liso
 // Hilos y candado propios: en la Vita los de la biblioteca estandar no son de fiar
-void hilo(void(*f)(),int nucleo); void duerme(int ms);
+void hilo(void(*f)(),int nucleo); void duerme(int ms); void pgoVuelca(); // solo en la compilacion que toma medidas
 struct Cerrojo{ void* p; Cerrojo(); void lock(); void unlock(); };
 void sonido(void(*mezcla)(int16_t* estereo,int cuadros));  // 48 kHz
 std::string recurso(const char* nombre);    // archivo que viaja con el programa

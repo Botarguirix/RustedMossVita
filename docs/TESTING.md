@@ -13,6 +13,12 @@
 - **Mods del juego:** copiar `mods/` a `work/partidas/NOMBRE/mods` con `mod_enabled = 1` y usar `SIGUE=1`. Salas con francotirador: 742, 745, 870.
 - **Perfil:** `cmake -S . -B build/perf -G Ninja -DPERFIL=ON`.
 
+## Optimizar con medidas de la consola
+1. `tools/vita_pgo.sh gen`, instalar y correr un recorrido de salas (con movimiento y disparos). Al acabar escribe `ux0:data/rustedmoss/pgo.bin`.
+2. Bajar `pgo.bin` y `tools/vita_pgo.sh use pgo.bin`. Repetir si cambia el motor. Las medidas no se suben al repositorio.
+
+Medido en la .79 (17 salas, 22-12-2026): de 35,7 a 40,6 fps de media; lógica 12,9 → 11,0 ms, dibujo 14,9 → 13,4 ms. Se compila sin LTO porque con las medidas `lto1` de GCC 15 se cae. `libgcov` de VitaSDK no trae las medidas de valores: solo caminos.
+
 ## Instalar
 1. Copiar a `ux0:data/rustedmoss/` el `data.win`, los `.ogg` y las carpetas del juego de Steam.
 2. Instalar el VPK. Hace falta `ur0:data/libshacccg.suprx`.
