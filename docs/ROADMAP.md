@@ -19,7 +19,8 @@
 ## Qué falta, en orden
 1. ⬜ Oír el sonido en la consola.
 2. ⬜ Velocidad: mínimo 55 fps. Estimado desde el PC (1374 salas, 240 cuadros por sala): 467 llegarían, 518 quedarían en 30–55 y 389 por debajo de 30. Primera tanda de atajos hecha (vértices en memoria de la gráfica, matrices sin repetir, shader sin `discard`, LTO): 🖥️ compila y se ve igual; ⬜ sin medir en la Vita.
-3. 🖥️ Errores del recorrido revisados. `otile_switcher` y `otile_distorter_wall`: son de la prueba (las salas `rext_` solo crean la capa de colisión si la posición del mapa es de esa zona, y el recorrido salta sin moverla). Faltaban `gpu_set_depth` y `window_set_showborder` en el motor: añadidas. ⬜ Sin aclarar: `obg_draw`, `otrap_gun_1` y `oboss_clone`.
+3. 🖥️ Recorrido de las 1374 salas con la jugadora saltando y disparando: arreglados los bloques de 108 salas `rext_`, el fondo de 159 salas, los fondos pintados del Templo (81 salas) y el menú de pausa. Los errores que quedan son de salas de desarrollo o del primer cuadro de la prueba. ⬜ Sin aclarar: `oboss_clone`.
+   - 🖥️ Seis jefes aparecen, hablan y pelean; morir y volver funciona. ⬜ Gancho, guardado real, tiendas, finales y sonido sin probar.
 4. ⬜ Jugar más allá del principio: gancho, enemigos, jefes, mapa, pausa, tiendas.
 5. ⬜ Icono y LiveArea propios.
 

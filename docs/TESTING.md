@@ -6,6 +6,7 @@
 - **Opciones:** `--pasos`, `--sala`, `--captura`, `--cada`, `--mando "250=CRUZ:5"`, `--mira "obj.var"`, `--gira PASO,DESDE,HASTA,PASOS`, `--llama PASO,script`.
 - **En la consola** las mismas opciones van en `ux0:data/rustedmoss/prueba.txt`, una palabra por línea. Sin ese archivo se juega normal.
 - **Recorrido de salas:** `--recorrido PASO,CUADROS` (y `--desde i`): desde ese paso entra en cada sala, descarta 60 cuadros, mide y escribe una línea `[recorrido]`. Necesita estar ya dentro de una partida (con `--mando`).
+- **Con la jugadora:** `--pon 1` la coloca junto a la primera puerta en cada sala del recorrido. Cada sala escribe sus errores en líneas `[fallo]`. No empezar en salas de desarrollo: dejan objetos que ensucian las siguientes.
 - **Comparar atajos:** `--sin vbo,uni,simple` apaga los atajos de dibujo; `--mide 1` anota el tiempo de enviar a la gráfica.
 - **Perfil:** `cmake -S . -B build/perf -G Ninja -DPERFIL=ON`.
 
