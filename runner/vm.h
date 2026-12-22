@@ -13,7 +13,7 @@ struct Val{ Tipo t=T_IND; union{ double d; int64_t i; Base* b; };
     Val(const Val& o):t(o.t),i(o.i){ if(t>=T_STR) b->rc++; } Val(Val&& o) noexcept:t(o.t),i(o.i){ o.t=T_IND; o.i=0; }
     Val& operator=(Val o) noexcept{ std::swap(t,o.t); std::swap(i,o.i); return *this; } ~Val(){ if(t>=T_STR&&--b->rc==0) delete b; }
     double num() const; bool si() const{ return t==T_OBJ||t==T_ARR||t==T_FUN?true:num()>0.5; } std::string str() const; const std::string& s() const{ static const std::string v; return t==T_STR?((Str*)b)->s:v; } Arr* arr() const{ return t==T_ARR?(Arr*)b:nullptr; } Obj* obj() const{ return t==T_OBJ?(Obj*)b:nullptr; } bool esNum() const{ return t>=T_REAL&&t<=T_BOOL; } };
-struct Arr:Base{ std::vector<Val> v; Arr(); ~Arr(); };
+struct Arr:Base{ std::vector<Val> v; int64_t dueno=0; /* quien puede escribirla sin copiarla */ Arr(); ~Arr(); };
 // Variables de un objeto: lista en orden de llegada, con indice cuando crece. "pista" recuerda la posicion en cada instruccion.
 struct Tabla{ typedef std::pair<int,Val> P; std::vector<P> e; std::vector<uint16_t> h;
     int pos(int n) const{ if(h.empty()){ for(size_t i=0;i<e.size();i++) if(e[i].first==n) return (int)i; return -1; } size_t m=h.size()-1,q=(uint32_t)n*2654435769u>>7&m; while(h[q]!=0xffff){ if(e[h[q]].first==n) return h[q]; q=(q+1)&m; } return -1; }
