@@ -11,6 +11,11 @@ $cfg=$cfg -replace '(?m)^memory-mapping:.*$','memory-mapping: disabled' -replace
 [IO.File]::WriteAllText("$raiz/work/vita3k/config.yml",$cfg)
 if($Datos -and !(Test-Path "$alm/ux0/data/$Carpeta/data.win")){ Copy-Item $Datos "$alm/ux0/data/$Carpeta/data.win" }
 Remove-Item "$alm/ux0/data/$Carpeta/registro.txt" -ErrorAction SilentlyContinue
+# una cache de shaders vieja del emulador (de este titulo) lo cerraba al arrancar: se rehace cada vez
+Remove-Item "$Emulador/cache/shaders/$TitleId" -Recurse -Force -ErrorAction SilentlyContinue
+# y compilar en segundo plano con aviso en pantalla se apaga
+$cfg2=(Get-Content "$raiz/work/vita3k/config.yml" -Raw) -replace '(?m)^async-pipeline-compilation:.*$','async-pipeline-compilation: false' -replace '(?m)^show-compile-shaders:.*$','show-compile-shaders: false' -replace '(?m)^validation-layer:.*$','validation-layer: false'
+[IO.File]::WriteAllText("$raiz/work/vita3k/config.yml",$cfg2)
 $p=Start-Process "$Emulador/Vita3K.exe" -PassThru -WorkingDirectory "$raiz/work/vita3k" -RedirectStandardOutput "$raiz/work/vita3k/salida.log" -RedirectStandardError "$raiz/work/vita3k/error.log" -ArgumentList @('--frontend','sdl','--load-config','--keep-config','--config-location',"`"$raiz/work/vita3k/config.yml`"","`"$raiz/$Vpk`"")
 for($q=0;$q -lt $Segundos -and !$p.HasExited;$q++){ Start-Sleep 1 }
 Add-Type -AssemblyName System.Drawing

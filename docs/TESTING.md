@@ -2,7 +2,7 @@
 
 - **PC:** `tools/prueba.sh NOMBRE PASOS CADA [opciones]` deja `work/NOMBRE.png` y `work/NOMBRE.log`. `RM_DXT=1` usa las texturas comprimidas como en la Vita.
 - **Compilar el VPK:** `tools/vita.sh`.
-- **Vita3K:** `tools/v3k.sh SEGUNDOS` (almacén aislado en `work/`). Necesita `memory-mapping: disabled`; con otro modo se paraba en el segundo cuadro. El 23-12 el motor actual se cierra al arrancar, mientras carga los shaders (también con `--sin hilo`); sin aclarar. Puede haber otro port usando Vita3K: mirar antes (`tasklist`) y no cerrarlo.
+- **Vita3K:** `tools/v3k.sh SEGUNDOS` (almacén aislado en `work/`). Necesita `memory-mapping: disabled`; con otro modo se paraba en el segundo cuadro. Si se cierra al arrancar, es la caché de shaders que el emulador guarda del juego (`cache/shaders/RMSS00001` en su carpeta): `tools/vita3k.ps1` ya la borra antes de cada prueba (arreglado el 23-12). La imagen sigue saliendo negra: vale para registro y tiempos, no para ver. Puede haber otro port usando Vita3K: mirar antes (`tasklist`) y no cerrarlo.
 - **Opciones:** `--pasos`, `--sala`, `--captura`, `--cada`, `--mando "250=CRUZ:5"`, `--mira "obj.var"`, `--gira PASO,DESDE,HASTA,PASOS`, `--llama PASO,script`.
 - **En la consola** las mismas opciones van en `ux0:data/rustedmoss/prueba.txt`, una palabra por línea. Sin ese archivo se juega normal.
 - **Recorrido de salas:** `--recorrido PASO,CUADROS` (y `--desde i`): desde ese paso entra en cada sala, descarta 60 cuadros, mide y escribe una línea `[recorrido]`. Necesita estar ya dentro de una partida (con `--mando`).
