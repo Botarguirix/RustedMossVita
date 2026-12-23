@@ -3,6 +3,7 @@
 #include "vm.h"
 extern bool gSinVbo,gSinUni,gSinSimple,gMideGl; extern double gTGl; /* atajos de dibujo: se apagan con --sin para comparar; --mide 1 suma el tiempo de enviar */
 namespace gfx {
+extern bool mudo;   // cuadro que no se enseña: la logica corre pero no se manda nada a la grafica
 // Numeros de textura: 0..N-1 paginas del data.win; 1000+ creadas al vuelo; 100000+s superficie s; -1 blanca
 enum { DIN=1000, SUP=100000 };
 struct V{ float x,y,z,u,v; uint8_t r,g,b,a; };

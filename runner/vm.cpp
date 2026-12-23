@@ -140,3 +140,11 @@ Val Runner::corre(int cod,const Val& yo_,const Val& otro_,Val* ar,int na,int dir
         case O_NADA: break; } } }
       catch(Excep& e){ if(gan.empty()){ if(Obj* o=e.v.obj()){ auto& s=o->v[id("script")]; if(s.s().empty()) s=D.cod[cod].n; } throw; } Gancho g=gan.back(); limpiaA((int)g.pila); while(con.size()>g.con){ c.yo=con.back().yo; c.otro=con.back().otro; con.pop_back(); } uint32_t q=g.cat!=0xffffffffu?g.cat:g.fin; if(g.cat!=0xffffffffu) mete(Val(e.v),16); else gan.pop_back(); auto it=std::lower_bound(X->pos.begin(),X->pos.end(),q); ip=I+(it-X->pos.begin()); } } }
 void Runner::globales(){ int bien=0,mal=0; std::vector<Val> a; for(int g:D.glob){ try{ a.clear(); correr(g,global,global,a); bien++; } catch(Excep& e){ mal++; Obj* o=e.v.obj(); registro("[error] %s: %s (en %s)\n",D.cod[g].n.c_str(),o?o->v[id("message")].str().c_str():e.v.str().c_str(),o?o->v[id("script")].str().c_str():"?"); } } registro("[vm] scripts globales: %d bien, %d con error, %lld instrucciones\n",bien,mal,(long long)instr); }
+// Un codigo de dibujo "cambia algo" si escribe fuera de sus variables locales o crea/borra cosas. Los que no, se pueden
+// saltar en los cuadros que no se ensenan sin tocar la logica del juego.
+bool Runner::cambia(int cod){ if(cod<0||cod>=(int)D.cod.size()) return false; if(cambiaM.empty()) cambiaM.assign(D.cod.size(),-1); if(cambiaM[cod]>=0) return cambiaM[cod]; cambiaM[cod]=0;
+    if((int)pre.size()<(int)D.cod.size()) pre.resize(D.cod.size()); Pre* X=pre[cod]; if(!X) X=pre[cod]=compila(cod); bool r=false;
+    for(auto& i:X->v){ if(i.op==O_PYO||i.op==O_PGLO||(i.op==O_PGEN&&i.b!=-7)) r=true; else if(i.op==O_SCR) r=cambia(i.a);
+        else if(i.op==O_BIF){ const std::string& n=D.fun[i.a]; for(const char* p:{"instance_create","instance_destroy","instance_change","ds_","variable_","event_","audio_","room_","array_push","array_set","array_delete","array_insert","array_resize","alarm_set"}) if(n.rfind(p,0)==0){ r=true; break; } }
+        if(r) break; }
+    cambiaM[cod]=r; return r; }

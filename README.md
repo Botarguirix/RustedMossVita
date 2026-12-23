@@ -12,7 +12,7 @@ En la Vita: HENkaku/Ensō y `ur0:data/libshacccg.suprx`.
 
 ## Controles
 Los del juego con mando: R dispara, L salta, panel trasero derecho = gancho, panel trasero izquierdo = granada, SELECT = mapa, START = pausa. Se cambian en «Vincular teclas».
-**SELECT + START** abre el menú MODS: logros, iconos de botones, zonas táctiles de los gatillos, FPS y mods del juego.
+**SELECT + START** abre el menú MODS: logros, iconos de botones, zonas táctiles de los gatillos, FPS, adornos, dibujo a la mitad y mods del juego.
 
 **Logros** está en el menú principal y en la pausa del juego.
 

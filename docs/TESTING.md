@@ -37,3 +37,4 @@ Registro: `ux0:data/rustedmoss/registro.txt`. Cada línea empieza con los segund
 - El recorrido no comprueba la imagen: mirar siempre una captura de la consola antes de dar por bueno un atajo de dibujo.
 - Con recortes y perfil nuevo (binario sin la opción Logros): media 43,2 fps; `rm_temple_mid_0` 32,9 y `rvt_a4` 33,0 no mejoran.
 - Logros desde menú principal y pausa: abrir y volver, vistos en la .79 con capturas. Aviso emergente y «Ir al menú» tras el cambio: solo PC.
+- Dibujo a la mitad: en los cuadros no pintados solo corren los dibujos que escriben estado. 17 salas en la .79: 53,7 pasos por segundo (antes 43,2). En PC, gira completa con `RM_SALTA=1` y mismos tipos de error. Jefes: sin probar jugando.

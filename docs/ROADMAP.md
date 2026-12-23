@@ -22,9 +22,11 @@
 - 🖥️ Mods del propio juego (carpeta `mods`): el de ejemplo, orejas de conejo a los francotiradores, se ve en 3 salas sin avisos.
 - Memoria: las 27 páginas de textura ocupan 84 MiB en DXT5 (la 25 y la 26 van exactas). Se preparan en la consola la primera vez.
 
+- ⬜ Atasco visto por el usuario al jugar: el registro se corta en `rm_hook_tutorial_0` sin error ni volcado. No se ha repetido (PC y .79 guardan dos veces bien). Queda un vigilante que escribe `[vigia]` en `registro.txt` con el código donde se quedó.
+
 ## Qué falta, en orden
 1. ⬜ Oír el sonido en la consola.
-2. ⬜ Velocidad: mínimo 55 fps. Con `tools/vita_pgo.sh` la media y los recortes, la media es 43,2 fps (33–55). Medido en la Vita: 28–44 fps en 17 salas, ninguna llega. Hay que bajar lógica y dibujo; los atajos hechos dan 1–3 % (ver TESTING). Idea pendiente: dibujar un cuadro sí y otro no, con la lógica a 60.
+2. ⬜ Velocidad: con el dibujo a la mitad (MODS, activado) la .79 da 53,7 pasos por segundo de media en 17 salas (42–60); la imagen baja a unos 30 cuando hace falta. Faltan `rlib_right_wing_07`, `rrobin_alt_6`, `rext_d12` y `rm_underhang_b11` (42–47). Bajar la resolución no ayuda: el límite es el procesador, no la gráfica.
 3. 🖥️ Recorrido de las 1374 salas con la jugadora saltando y disparando: arreglados los bloques de 108 salas `rext_`, el fondo de 159 salas, los fondos pintados del Templo (81 salas) y el menú de pausa. Los errores que quedan son de salas de desarrollo o del primer cuadro de la prueba. ⬜ Sin aclarar: `oboss_clone`.
    - 🖥️ Seis jefes aparecen, hablan y pelean; morir y volver funciona. ⬜ Gancho, guardado real, tiendas, finales y sonido sin probar.
 4. ⬜ Jugar más allá del principio: gancho, enemigos, jefes, mapa, pausa, tiendas.
