@@ -7,7 +7,7 @@
 |---|---|---|---|---|---|
 | 1 | Arranca y se puede jugar el principio | ✅ Vita | Menú y primera sala en la consola | Nada | — |
 | 2 | Velocidad | 🔧 casi | 60 pasos por segundo en todo el juego, sin tirones propios del port | Jefes y salas sin medir; cambio de sala en las grandes; imágenes por debajo de 60 en las pesadas | IA |
-| 3 | Partida completa de ida y vuelta | 🖥️ PC | Guardar, continuar, morir y seguir, visto en la consola | Probarlo en la Vita | IA + usuario |
+| 3 | Partida completa de ida y vuelta | ✅ Vita | Guardar, continuar, morir y seguir, visto en la consola | Nada (probado en un punto de guardado; muerte forzada por la prueba) | — |
 | 4 | Sonido | ⬜ | Música y efectos oídos en la consola | Escucharlo | usuario |
 | 5 | Juego entero | ⬜ | Gancho, jefes, mapa, tiendas y finales probados en la consola | Jugar más allá del principio; tiendas y finales ni en PC | IA + usuario |
 | 6 | Acabado | 🔧 | LiveArea propio, gatillos táctiles y aviso de logro vistos en la Vita | Reinstalar la burbuja y probar | IA + usuario |
@@ -48,6 +48,7 @@
    - 🖥️ Seis jefes aparecen, hablan y pelean; morir y volver funciona. ⬜ Tiendas, finales y sonido sin probar.
    - 🖥️ 23-12, con mando automático: cruzar la primera puerta (`rm_start_0` → `rm_start_1`) y guardar en el punto de guardado (cruceta abajo: «Juego guardado», archivo escrito, menú de abalorios con cuadrado).
    - 🖥️ 23-12: guardar, cerrar, continuar y morir, en tres puntos de guardado (`rm_moss_3`, `rm_mount_3`, `rm_snow_0`). Al continuar vuelve al mismo sitio con la vida llena. Al morir sale la pantalla de muerte, recarga y reaparece en el punto de guardado. Que antes cargara la sala inicial era de la prueba: el salto de sala no movía la posición del mapa, que es lo que guarda el juego. Un golpe mortal con 5 o más de vida deja a 1: es regla del juego.
+   - ✅ .75 (23-12): guardar en `rm_mount_3`, cerrar el juego, continuar y morir: vuelve al punto de guardado con 7 de vida y sale la pantalla de muerte, vista en fotos. La colocó la prueba y los golpes fueron forzados.
 4. ⬜ Jugar más allá del principio: gancho, enemigos, jefes, mapa, pausa, tiendas.
 5. ⬜ LiveArea propio: el paquete lo lleva, pero la consola enseña el genérico. La primera instalación no lo tenía; reinstalar encima, copiarlo a `ur0:appmeta` y reiniciar no bastó. Falta borrar la burbuja e instalar de nuevo (partidas y datos están aparte). ✅ Imagen de inicio. ⬜ Gatillos táctiles y aviso de logro en la Vita.
 
