@@ -55,8 +55,12 @@ def paso(s):
     if s=='abre':  # el registro anterior se guarda: asi 'hasta' no lee el viejo y no se pierde ninguno
         va('app','close',T); time.sleep(1); va('fs','move','--yes',D+'/registro.txt',f"{D}/registro-{time.strftime('%m%d-%H%M%S')}.txt")
         r=va('app','launch',T); return dice('abrir',esta(r) and (r.get('result') or {}).get('confirmed') is True,'' if esta(r) else falla(r))
-    if s.startswith('prueba:'):
-        r=va('fs','upload','--yes',RAIZ+'/'+s[7:],D+'/prueba.txt'); return dice(s,esta(r),'' if esta(r) else falla(r))
+    if s.startswith('prueba:'):  # nombre nuevo cada vez: el agente da por hecha una subida repetida y no copia nada
+        n=f"g-{time.strftime('%m%d-%H%M%S')}.txt"; r=va('fs','upload','--yes',RAIZ+'/'+s[7:],f'{D}/{n}')
+        if esta(r):
+            if tam(D,'prueba.txt') is not None: va('fs','move','--yes',D+'/prueba.txt',f'{D}/p-{n}')
+            r=va('fs','move','--yes',f'{D}/{n}',D+'/prueba.txt')
+        bien=esta(r) and tam(D,'prueba.txt')==os.path.getsize(RAIZ+'/'+s[7:]); return dice(s,bien,'' if bien else falla(r))
     if s=='sinprueba': r=va('fs','move','--yes',D+'/prueba.txt',f"{D}/p-{time.strftime('%m%d-%H%M%S')}.txt"); return dice(s,esta(r),'' if esta(r) else falla(r))
     if s=='cierra': r=va('app','close',T); return dice('cerrar',esta(r) or r.get('status')=='accepted')
     if s.startswith('hasta:'):

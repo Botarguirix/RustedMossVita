@@ -168,7 +168,7 @@ static int propia(int t){ if(t<SUP||t-SUP!=act) return t; int w,h; tam(t,w,h); c
 static Orden& dibuja(int tex){ int et[8]; int n=0; if(shAct>=0&&P(shAct).estado==1) n=(int)P(shAct).mu.size(); for(int i=0;i<8;i++) et[i]=i&&i<=n?propia(etapaT[i]):-1; tex=propia(tex); auto& L=*lis; Foto q; memset((void*)&q,0,sizeof q); q.E=E; memcpy(q.M,M,sizeof M); q.sh=shAct; memcpy(q.et,et,sizeof et); if(L.f.empty()||memcmp(&L.f.back(),&q,sizeof q)) L.f.push_back(q); Orden& o=nuevaOrden(O_DIBUJA); o.foto=(int)L.f.size()-1; o.act=act; o.tex=tex; gDib++; return o; }
 /* Tinte de color (shd_lutmap*) a la resolucion del juego: el juego lo pinta a 960x544 sobre una superficie de 448x252 ampliada. Se calcula en una superficie
    del tamano del origen y se amplia sin filtro: misma imagen, unas 4,6 veces menos pixeles con el efecto. Se enciende con --lutbajo 1. */
-bool lutBajo=false;
+bool lutBajo=true;
 static bool tinteBajo(const std::vector<V>& l,int tex){ if(!lutBajo||shAct<0||l.size()!=6||!E.mezcla||E.test||E.niebla||E.lin[0]) return false;
     static std::vector<signed char> es; if(es.empty()){ auto L=R.D.lista(R.D.C["SHDR"].first); for(uint32_t e:L) es.push_back(R.D.txt(R.D.u(e)).compare(0,10,"shd_lutmap")==0); } if(shAct>=(int)es.size()||!es[shAct]) return false;
     float x0=l[0].x,x1=x0,y0=l[0].y,y1=y0,u0=l[0].u,u1=u0,v0=l[0].v,v1=v0; for(auto& q:l){ x0=std::min(x0,q.x); x1=std::max(x1,q.x); y0=std::min(y0,q.y); y1=std::max(y1,q.y); u0=std::min(u0,q.u); u1=std::max(u1,q.u); v0=std::min(v0,q.v); v1=std::max(v1,q.v); }
