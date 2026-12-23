@@ -2,6 +2,17 @@
 
 ✅ visto en la Vita · 🟦 ejecutado en Vita3K · 🖥️ solo PC · ⬜ sin hacer. Primera prueba en una Vita real el 22-12-2026 (PCH-2000, 3.65).
 
+## Hitos
+| # | Hito | Estado | Se da por hecho cuando | Falta | Quién |
+|---|---|---|---|---|---|
+| 1 | Arranca y se puede jugar el principio | ✅ Vita | Menú y primera sala en la consola | Nada | — |
+| 2 | Velocidad | 🔧 casi | 60 pasos por segundo en todo el juego, sin tirones propios del port | Jefes y salas sin medir; cambio de sala en las grandes; imágenes por debajo de 60 en las pesadas | IA |
+| 3 | Partida completa de ida y vuelta | 🖥️ PC | Guardar, continuar, morir y seguir, visto en la consola | Probarlo en la Vita | IA + usuario |
+| 4 | Sonido | ⬜ | Música y efectos oídos en la consola | Escucharlo | usuario |
+| 5 | Juego entero | ⬜ | Gancho, jefes, mapa, tiendas y finales probados en la consola | Jugar más allá del principio; tiendas y finales ni en PC | IA + usuario |
+| 6 | Acabado | 🔧 | LiveArea propio, gatillos táctiles y aviso de logro vistos en la Vita | Reinstalar la burbuja y probar | IA + usuario |
+| 7 | Publicar 1.0 | ⬜ | VPK solo con el motor, instrucciones y prueba desde cero en una consola limpia | Depende de 2 a 6 | IA + usuario |
+
 ## Hecho (22-12-2026)
 - ✅ En la Vita: preparación del primer arranque, idiomas, menú en español, ranura vacía, dificultad, diálogo inicial y primera sala (`rm_start_0`), moviendo al personaje.
 - ✅ Velocidad vista: menú 60 fps; `rm_start_0` unos 50–53 fps (lógica ~8 ms + dibujo ~11,5 ms); pantalla de ranuras 38 fps.
