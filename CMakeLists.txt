@@ -24,6 +24,7 @@ if(VITA)
   endif()
   set(PGO "" CACHE STRING "gen o use")
   if(PGO STREQUAL "gen")
+    set_property(TARGET musgo PROPERTY INTERPROCEDURAL_OPTIMIZATION FALSE)  # enlazar tardaba mas de 10 minutos
     target_compile_options(musgo PRIVATE -fprofile-arcs -fno-profile-values -fprofile-info-section=gcov_info)
     target_compile_definitions(musgo PRIVATE PGO_GEN)
     target_link_options(musgo PRIVATE -fprofile-arcs -fno-profile-values -fprofile-info-section=gcov_info)
