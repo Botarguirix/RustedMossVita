@@ -23,7 +23,7 @@ static const size_t TOPE=92u<<20;
 #else
 static const size_t TOPE=512u<<20;
 #endif
-static std::vector<V> lote; static int loteT=-2; static int act=-1; struct Guarda{ int s; float v[16],p[16]; }; static std::vector<Guarda> pila; static int etapaT[8]={-1,-1,-1,-1,-1,-1,-1,-1};
+static std::vector<V> lote; static int loteT=-2,loteSh=-1; static Estado loteE; static int act=-1; struct Guarda{ int s; float v[16],p[16]; }; static std::vector<Guarda> pila; static int etapaT[8]={-1,-1,-1,-1,-1,-1,-1,-1};
 struct Prog{ int estado=0; GLuint id=0; GLint mat=-1,luz=-1,nv=-1,np=-1,ncol=-1,at=-1,ref=-1,ini=-1,rcp=-1; std::vector<std::pair<std::string,GLint>> mu; float ult[80]={}; bool hayM=false; }; static std::vector<Prog> prog; static Prog base; static int shAct=-1; static GLuint enUso=0;
 // ---- lista de ordenes de un cuadro: el juego la escribe y otro nucleo la ejecuta mientras tanto
 struct Fmt{ int nc=0,paso=0; Campo c[5]; }; struct Foto{ Estado E; float M[3][16]; int sh,et[8]; }; enum{ O_DIBUJA,O_LIMPIA,O_UNI };
@@ -33,7 +33,7 @@ static void esperaHilo(){ if(ocupado){ libre.espera(); ocupado=false; } }
 static Orden& nuevaOrden(int op){ lis->o.emplace_back(); lis->o.back().op=op; return lis->o.back(); }
 static void mete(Orden& o,const void* p,size_t n){ auto& d=lis->d; o.des=d.size(); d.resize(o.des+((n+15)&~(size_t)15)); memcpy(d.data()+o.des,p,n); }
 static void enlazaFbo(Sup* s); void calla();
-struct Uni{ int sh; GLint loc; std::string n; int comp; }; static std::vector<Uni> uni; static std::map<std::pair<int,std::string>,int> uniN;
+struct Uni{ int sh; GLint loc; std::string n; int comp; std::vector<float> ult; int tipo=-1; }; static std::vector<Uni> uni; static std::map<std::pair<int,std::string>,int> uniN;
 static const char* VS="attribute vec3 in_Position; attribute vec4 in_Colour; attribute vec2 in_TextureCoord; varying vec2 v_t; varying vec4 v_c; uniform mat4 gm_Matrices[5];\nvoid main(){ gl_Position=gm_Matrices[4]*vec4(in_Position,1.0); v_t=in_TextureCoord; v_c=in_Colour; }\n";
 static const char* FS="precision mediump float; varying vec2 v_t; varying vec4 v_c; uniform sampler2D gm_BaseTexture; uniform float niebla; uniform vec4 gm_FogColour; uniform float corte;\nvoid main(){ vec4 c=v_c*texture2D(gm_BaseTexture,v_t); if(c.a<=corte) discard; c.rgb=mix(c.rgb,gm_FogColour.rgb,niebla); gl_FragColor=c; }\n";
 static GLint bNie,bCor; static Prog simple; /* el base sin niebla ni discard: el discard frena mucho a la GPU de la Vita */
@@ -147,7 +147,7 @@ void limpiar(uint32_t c,float a){ if(mudo) return; vaciar(); if(espia) registro(
 void mul(const float* a,const float* b,float* r){ float t[16]; for(int i=0;i<4;i++) for(int j=0;j<4;j++){ float s=0; for(int k=0;k<4;k++) s+=a[i*4+k]*b[k*4+j]; t[i*4+j]=s; } memcpy(r,t,64); }
 void matriz(int i,const float* m){ if(!memcmp(M[i],m,64)) return; vaciar(); memcpy(M[i],m,64); }
 void orto(double x,double y,double w,double h,double ang){ vaciar(); double a=ang*M_PI/180,c=cos(a),s=sin(a),cx=x+w/2,cy=y+h/2; float v[16]={(float)c,(float)-s,0,0,(float)s,(float)c,0,0,0,0,1,0,(float)(-cx*c-cy*s),(float)(cx*s-cy*c),16000,1}; memcpy(M[0],v,64); float p[16]={(float)(2/w),0,0,0,0,(float)(2/h),0,0,0,0,1/32000.f,0,0,0,0,1}; memcpy(M[1],p,64); }
-void tocado(){ vaciar(); }
+void tocado(){} /* cada lote guarda sus ajustes: el corte se decide al dibujar */
 static GLenum fac(int m){ switch(m){ case 1: return GL_ZERO; case 2: return GL_ONE; case 3: return GL_SRC_COLOR; case 4: return GL_ONE_MINUS_SRC_COLOR; case 5: return GL_SRC_ALPHA; case 6: return GL_ONE_MINUS_SRC_ALPHA; case 7: return GL_DST_ALPHA; case 8: return GL_ONE_MINUS_DST_ALPHA; case 9: return GL_DST_COLOR; case 10: return GL_ONE_MINUS_DST_COLOR; case 11: return GL_SRC_ALPHA_SATURATE; } return GL_ONE; }
 static void estados(const Estado& E){ if(puOk&&!memcmp(&pu,&E,sizeof E)) return; pu=E; puOk=true; if(E.mezcla) glEnable(GL_BLEND); else glDisable(GL_BLEND); glBlendFuncSeparate(fac(E.s),fac(E.d),fac(E.sa),fac(E.da)); glColorMask(E.masc[0],E.masc[1],E.masc[2],E.masc[3]); if(E.cull){ glEnable(GL_CULL_FACE); glCullFace(GL_BACK); glFrontFace(E.cull==1?GL_CCW:GL_CW); } else glDisable(GL_CULL_FACE); }
 static void pega(int u,int t,const Estado& E){ Tex* x=t>=0?resuelve(t):nullptr; glActiveTexture(GL_TEXTURE0+u); glBindTexture(GL_TEXTURE_2D,x?x->id:blanca); if(!x) return; int l=E.lin[u],r=E.rep[u]; if(x->lin!=l){ x->lin=l; glTexParameteri(GL_TEXTURE_2D,GL_TEXTURE_MIN_FILTER,l?GL_LINEAR:GL_NEAREST); glTexParameteri(GL_TEXTURE_2D,GL_TEXTURE_MAG_FILTER,l?GL_LINEAR:GL_NEAREST); } if(x->rep!=r){ x->rep=r; glTexParameteri(GL_TEXTURE_2D,GL_TEXTURE_WRAP_S,r?GL_REPEAT:GL_CLAMP_TO_EDGE); glTexParameteri(GL_TEXTURE_2D,GL_TEXTURE_WRAP_T,r?GL_REPEAT:GL_CLAMP_TO_EDGE); } }
@@ -166,7 +166,7 @@ static void ejecuta(Lista& l){ const GLenum pr[]={0,GL_POINTS,GL_LINES,GL_LINE_S
 // Una superficie no puede leerse a si misma mientras se dibuja en ella: se lee de una copia
 static int propia(int t){ if(t<SUP||t-SUP!=act) return t; int w,h; tam(t,w,h); const int id=900000,sh=shAct; supMedir(id,w,h); supCopia(id,0,0,act,0,0,-1,0); shAct=sh; return SUP+id; }
 static Orden& dibuja(int tex){ int et[8]; int n=0; if(shAct>=0&&P(shAct).estado==1) n=(int)P(shAct).mu.size(); for(int i=0;i<8;i++) et[i]=i&&i<=n?propia(etapaT[i]):-1; tex=propia(tex); auto& L=*lis; Foto q; memset((void*)&q,0,sizeof q); q.E=E; memcpy(q.M,M,sizeof M); q.sh=shAct; memcpy(q.et,et,sizeof et); if(L.f.empty()||memcmp(&L.f.back(),&q,sizeof q)) L.f.push_back(q); Orden& o=nuevaOrden(O_DIBUJA); o.foto=(int)L.f.size()-1; o.act=act; o.tex=tex; gDib++; return o; }
-void vaciar(){ if(lote.empty()) return; std::vector<V> l; l.swap(lote); static const Fmt f=fmtV(); if(espia) registro("[dib] sup %d sh %d tex %d n %d (%.0f,%.0f)-(%.0f,%.0f) col %02x%02x%02x%02x mez %d %d,%d niebla %d\n",act,shAct,loteT,(int)l.size(),l[0].x,l[0].y,l[2].x,l[2].y,l[0].r,l[0].g,l[0].b,l[0].a,E.mezcla,E.s,E.d,E.niebla); Orden& o=dibuja(loteT); o.fmt=f; o.n=(int)l.size(); o.prim=4; mete(o,l.data(),l.size()*sizeof(V)); gVert+=(int)l.size(); l.clear(); if(lote.empty()) lote.swap(l); }
+void vaciar(){ if(lote.empty()) return; std::vector<V> l; l.swap(lote); static const Fmt f=fmtV(); /* el lote se dibuja con el shader y los ajustes de cuando empezo */ const Estado e1=E; const int s1=shAct; E=loteE; shAct=loteSh; if(espia) registro("[dib] sup %d sh %d tex %d n %d (%.0f,%.0f)-(%.0f,%.0f) col %02x%02x%02x%02x mez %d %d,%d niebla %d\n",act,shAct,loteT,(int)l.size(),l[0].x,l[0].y,l[2].x,l[2].y,l[0].r,l[0].g,l[0].b,l[0].a,E.mezcla,E.s,E.d,E.niebla); Orden& o=dibuja(loteT); o.fmt=f; o.n=(int)l.size(); o.prim=4; mete(o,l.data(),l.size()*sizeof(V)); gVert+=(int)l.size(); l.clear(); if(lote.empty()) lote.swap(l); E=e1; shAct=s1; }
 // Espera al otro nucleo y termina aqui lo pendiente: despues se puede hablar con la grafica directamente
 void calla(){ vaciar(); esperaHilo(); ejecuta(*lis); bAct=-9; }
 static void trabaja(){ while(true){ hay.espera(); ejecuta(*otra); ponFbo(-1); plat::presentar(); libre.da(); } }
@@ -176,13 +176,13 @@ void presenta(){ vaciar(); esperaHilo(); std::swap(lis,otra); bCuadro++;
 #endif
     (void)trabaja; ejecuta(*otra); ponFbo(-1); plat::presentar(); }
 bool mudo=false;
-void tri(int t,const V* v,int n){ if(mudo) return; if(t!=loteT||lote.size()+n>24000){ vaciar(); loteT=t; } lote.insert(lote.end(),v,v+n); }
-void shader(int i){ if(i==shAct) return; vaciar(); shAct=i; } int shaderActual(){ return shAct; } bool shaderBien(int i){ return i>=0&&i<(int)R.D.sha.size()&&P(i).estado==1; }
+void tri(int t,const V* v,int n){ if(mudo) return; if(t!=loteT||shAct!=loteSh||lote.size()+n>24000) vaciar(); else if(!lote.empty()&&memcmp((const void*)&E,(const void*)&loteE,sizeof E)) vaciar(); if(lote.empty()){ loteT=t; loteSh=shAct; loteE=E; } lote.insert(lote.end(),v,v+n); }
+void shader(int i){ shAct=i; } /* el corte del lote se decide al dibujar */ int shaderActual(){ return shAct; } bool shaderBien(int i){ return i>=0&&i<(int)R.D.sha.size()&&P(i).estado==1; }
 static int comps(int s,const std::string& n){ uint32_t e=R.D.lista(R.D.C["SHDR"].first)[s]; for(int k:{8,12}){ std::string t=R.D.txt(R.D.u(e+k)); size_t q=0; while((q=t.find("uniform",q))!=std::string::npos){ size_t f=t.find(';',q); std::string l=t.substr(q+7,f-q-7); q=f; size_t z=l.find(n); if(z==std::string::npos||(z&&(isalnum((unsigned char)l[z-1])||l[z-1]=='_'))||(z+n.size()<l.size()&&(isalnum((unsigned char)l[z+n.size()])||l[z+n.size()]=='_'))) continue; for(int c=2;c<5;c++) if(l.find("vec"+std::to_string(c))!=std::string::npos) return c; if(l.find("mat4")!=std::string::npos) return 16; if(l.find("mat3")!=std::string::npos) return 9; return 1; } } return 1; }
 int uniforme(int s,const std::string& n){ auto k=std::make_pair(s,n); auto i=uniN.find(k); if(i!=uniN.end()) return i->second; GLint l=-1; if(shaderBien(s)){ calla(); l=glGetUniformLocation(P(s).id,n=="texture"?"textura_":n.c_str()); } int r=-1; if(l!=-1){ uni.push_back({s,l,n,comps(s,n)}); r=(int)uni.size()-1; } return uniN[k]=r; }
 int muestreador(int s,const std::string& n){ if(!shaderBien(s)) return -1; auto& m=P(s).mu; for(size_t i=0;i<m.size();i++) if(m[i].first==n||(n=="texture"&&m[i].first=="textura_")) return (int)i+1; return n=="gm_BaseTexture"?0:-1; }
 static bool usa(int u){ return u>=0&&u<(int)uni.size()&&uni[u].sh==shAct&&shAct>=0&&P(shAct).estado==1; }
-static void ponU(int u,int tipo,int n,const float* v,size_t bytes){ vaciar(); Orden& o=nuevaOrden(O_UNI); o.vbo=P(shAct).id; o.tex=uni[u].loc; o.prim=tipo; o.n=n; mete(o,v,bytes); }
+static void ponU(int u,int tipo,int n,const float* v,size_t bytes){ auto& q=uni[u]; if(q.tipo==tipo&&q.ult.size()*4==bytes&&!memcmp(q.ult.data(),v,bytes)) return; q.tipo=tipo; q.ult.assign(v,v+bytes/4); if(loteSh==shAct) vaciar(); Orden& o=nuevaOrden(O_UNI); o.vbo=P(shAct).id; o.tex=uni[u].loc; o.prim=tipo; o.n=n; mete(o,v,bytes); }
 void ponLista(int u,const std::vector<float>& v){ if(u<0||u>=(int)uni.size()) return; int c=uni[u].comp; if(c==16){ if(v.size()>=16) ponM(u,v.data()); return; } pon(u,v.data(),c,(int)v.size()/c); }
 void pon(int u,const float* v,int c,int n){ if(!usa(u)||n<1) return; if(n==1&&uni[u].comp<5) c=uni[u].comp; c=std::max(1,std::min(4,c)); ponU(u,c,n,v,(size_t)c*n*4); }
 void ponI(int u,int v){ if(usa(u)){ float f=(float)v; ponU(u,0,1,&f,4); } } void ponM(int u,const float* m){ if(usa(u)) ponU(u,16,1,m,64); }
