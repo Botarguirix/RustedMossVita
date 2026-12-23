@@ -1,3 +1,4 @@
+namespace gfx{ extern bool mudo; }
 #include "vm.h"
 #include "../comun/plat.h"
 #include <algorithm>
@@ -75,10 +76,22 @@ static Pre* compila(int cod){ auto& D=R.D; const CodigoD& C=D.cod[cod]; const ui
 static inline void mete(Val&& v,int z){ Val& d=P[sp]; Z[sp++]=(uint8_t)z; d.t=v.t; d.i=v.i; v.t=T_IND; } static inline void meteC(const Val& v,int z){ Val& d=P[sp]; Z[sp++]=(uint8_t)z; d.t=v.t; d.i=v.i; if(v.t>=T_STR) v.b->rc++; } static inline void meteR(double x,int z){ Val& d=P[sp]; Z[sp++]=(uint8_t)z; d.t=T_REAL; d.d=x; } static inline void meteE(int64_t x,int z){ Val& d=P[sp]; Z[sp++]=(uint8_t)z; d.t=T_INT; d.i=x; } static inline void meteB(bool x){ Val& d=P[sp]; Z[sp++]=4; d.t=T_BOOL; d.i=x; }
 static inline void tira(){ Val& d=P[--sp]; if(d.t>=T_STR){ Val z(std::move(d)); } else d.t=T_IND; } static void limpiaA(int b){ while(sp>b) tira(); }
 #ifdef PERFIL
+#ifdef __vita__
+#include <psp2/kernel/processmgr.h>
+static inline uint64_t reloj_(){ return sceKernelGetProcessTimeWide(); } static const double PF_US=1;
+#else
 #include <x86intrin.h>
-static std::vector<int64_t> pfB,pfBn,pfC,pfCi,pfCn; static int64_t pfHijo=0; struct PfB{ int f; uint64_t t; int64_t h; PfB(int x):f(x),t(__rdtsc()),h(pfHijo){ pfHijo=0; } ~PfB(){ int64_t d=(int64_t)(__rdtsc()-t); pfB[f]+=d-pfHijo; pfBn[f]++; pfHijo=h+d; } }; struct PfC{ int f; uint64_t t; int64_t h; int64_t& n; PfC(int x,int64_t& c):f(x),t(__rdtsc()),h(pfHijo),n(c){ pfHijo=0; } ~PfC(){ int64_t d=(int64_t)(__rdtsc()-t); pfC[f]+=d-pfHijo; pfCn[f]++; pfCi[f]+=n; pfHijo=h+d; } };
-void perfil(bool pon){ static int64_t p0=0; if(!pon){ pfB.assign(R.D.fun.size(),0); pfBn=pfB; pfC.assign(R.D.cod.size(),0); pfCi=pfC; pfCn=pfC; p0=R.pasos; return; } double k=1e3/3e9*1e3/std::max<int64_t>(1,R.pasos-p0),tb=0,tc=0; std::vector<std::pair<int64_t,int>> a,b; for(size_t i=0;i<pfB.size();i++){ a.push_back({pfB[i],(int)i}); tb+=pfB[i]; } for(size_t i=0;i<pfC.size();i++){ b.push_back({pfC[i],(int)i}); tc+=pfC[i]; } std::sort(a.rbegin(),a.rend()); std::sort(b.rbegin(),b.rend()); registro("[perfil] nativas %.0f us, codigo %.0f us por paso (a 3 GHz)\n",tb*k,tc*k); double n=std::max<int64_t>(1,R.pasos-p0); for(int i=0;i<45;i++) registro("  %7.1f us %7.1f/paso %-40s | %7.1f us %6.1f/paso %7.0f ins %s\n",a[i].first*k,pfBn[a[i].second]/n,R.D.fun[a[i].second].c_str(),b[i].first*k,pfCn[b[i].second]/n,pfCi[b[i].second]/n,R.D.cod[b[i].second].n.c_str()); }
+static inline uint64_t reloj_(){ return __rdtsc(); } static const double PF_US=1/3e3;
 #endif
+// Dos tablas: pasos que se ensenan y pasos ocultos
+static std::vector<int64_t> pfB[2],pfBn[2],pfC[2],pfCi[2],pfCn[2]; static int64_t pfHijo=0,pfPasos[2]; struct PfB{ int f; uint64_t t; int64_t h; PfB(int x):f(x),t(reloj_()),h(pfHijo){ pfHijo=0; } ~PfB(){ int64_t d=(int64_t)(reloj_()-t); int m=gfx::mudo; pfB[m][f]+=d-pfHijo; pfBn[m][f]++; pfHijo=h+d; } }; struct PfC{ int f; uint64_t t; int64_t h; int64_t& n; PfC(int x,int64_t& c):f(x),t(reloj_()),h(pfHijo),n(c){ pfHijo=0; } ~PfC(){ int64_t d=(int64_t)(reloj_()-t); int m=gfx::mudo; pfC[m][f]+=d-pfHijo; pfCn[m][f]++; pfCi[m][f]+=n; pfHijo=h+d; } };
+double pfTramo[2][8]; void perfilPaso(){ pfPasos[gfx::mudo]++; } double relojUs(){ return reloj_()*PF_US; }
+void perfil(bool pon){ static int64_t p0=0; if(!pon){ for(int m=0;m<2;m++){ pfB[m].assign(R.D.fun.size(),0); pfBn[m]=pfB[m]; pfC[m].assign(R.D.cod.size(),0); pfCi[m]=pfC[m]; pfCn[m]=pfC[m]; pfPasos[m]=0; for(double& x:pfTramo[m]) x=0; } p0=R.pasos; return; }
+    for(int m=0;m<2;m++){ double n=std::max<int64_t>(1,m?pfPasos[1]:R.pasos-p0),k=PF_US/n,tb=0,tc=0; std::vector<std::pair<int64_t,int>> a,b; for(size_t i=0;i<pfB[m].size();i++){ a.push_back({pfB[m][i],(int)i}); tb+=pfB[m][i]; } for(size_t i=0;i<pfC[m].size();i++){ b.push_back({pfC[m][i],(int)i}); tc+=pfC[m][i]; } std::sort(a.rbegin(),a.rend()); std::sort(b.rbegin(),b.rend());
+        registro("[perfil] %s: nativas %.0f us, codigo %.0f us por paso; %d pasos, %d dibujados, %d ocultos\n",m?"OCULTO":"TODO",tb*k,tc*k,(int)(R.pasos-p0),(int)pfPasos[0],(int)pfPasos[1]); { double z=std::max<int64_t>(1,pfPasos[m]); registro("[tramos] prepara %.0f lista %.0f instancias %.0f resto %.0f us\n",pfTramo[m][0]/z,pfTramo[m][1]/z,pfTramo[m][2]/z,pfTramo[m][3]/z); }
+        for(int i=0;i<(m?22:45);i++) registro("  %7.1f us %7.1f/paso %-40s | %7.1f us %6.1f/paso %7.0f ins %s\n",a[i].first*k,pfBn[m][a[i].second]/n,R.D.fun[a[i].second].c_str(),b[i].first*k,pfCn[m][b[i].second]/n,pfCi[m][b[i].second]/n,R.D.cod[b[i].second].n.c_str()); } }
+#endif
+static bool soloDibujo(int f);
 struct Marco{ int base; Marco():base(sp){} ~Marco(){ limpiaA(base); } };
 __attribute__((noinline)) static void sinLocal(int n){ lanzar("local '"+R.nombre[n]+"' sin definir"); }
 Val Runner::corre(int cod,const Val& yo_,const Val& otro_,Val* ar,int na,int dir){
@@ -128,7 +141,7 @@ Val Runner::corre(int cod,const Val& yo_,const Val& otro_,Val* ar,int na,int dir
         case O_WITH: { Val o=saca(); sube9(o); Con z{{},0,c.yo,c.otro}; if(o.obj()&&!o.obj()->esInst) z.l.push_back(o); else if(o.esNum()&&o.num()==-5) z.l.push_back(global); else if(o.esNum()&&(o.num()==-1||o.num()==-2)) z.l.push_back(o.num()==-1?c.yo:c.otro); else for(auto* q:de(o,c)) z.l.push_back(Val(T_OBJ,q)); con.push_back(std::move(z)); auto& w=con.back(); if(w.l.empty()) ip=I+i.b; else { c.otro=w.yo; c.yo=w.l[0]; } break; }
         case O_WSAL: c.yo=con.back().yo; c.otro=con.back().otro; con.pop_back(); break; case O_WFIN: { if(con.empty()) break; auto& z=con.back(); while(++z.i<z.l.size()){ auto* q=aInst(z.l[z.i].obj()); if(!q||q->viva) break; } if(z.i<z.l.size()){ c.yo=z.l[z.i]; ip=I+i.b; } else { c.yo=z.yo; c.otro=z.otro; con.pop_back(); } break; }
         case O_RET: return saca(); case O_SAL: return Val(); case O_POPZ: if(sp>base) tira(); break;
-        case O_BIF: { int n=i.b; Val* a=P+sp-n; for(int x=0,y=n-1;x<y;x++,y--){ std::swap(a[x].t,a[y].t); std::swap(a[x].i,a[y].i); } Val r; {
+        case O_BIF: { if(gfx::mudo&&soloDibujo(i.a)){ for(int n=i.b;n-->0;) tira(); mete(Val(),16); break; } int n=i.b; Val* a=P+sp-n; for(int x=0,y=n-1;x<y;x++,y--){ std::swap(a[x].t,a[y].t); std::swap(a[x].i,a[y].i); } Val r; {
 #ifdef PERFIL
             PfB pf(i.a);
 #endif
@@ -143,6 +156,8 @@ Val Runner::corre(int cod,const Val& yo_,const Val& otro_,Val* ar,int na,int dir
 void Runner::globales(){ int bien=0,mal=0; std::vector<Val> a; for(int g:D.glob){ try{ a.clear(); correr(g,global,global,a); bien++; } catch(Excep& e){ mal++; Obj* o=e.v.obj(); registro("[error] %s: %s (en %s)\n",D.cod[g].n.c_str(),o?o->v[id("message")].str().c_str():e.v.str().c_str(),o?o->v[id("script")].str().c_str():"?"); } } registro("[vm] scripts globales: %d bien, %d con error, %lld instrucciones\n",bien,mal,(long long)instr); }
 // Un codigo de dibujo "cambia algo" si escribe fuera de sus variables locales o crea/borra cosas. Los que no, se pueden
 // saltar en los cuadros que no se ensenan sin tocar la logica del juego.
+// Funciones que solo pintan: en un paso que no se ensena no se llaman, y asi el suceso Draw ejecuta nada mas que su logica
+static bool soloDibujo(int f){ static std::vector<signed char> v; if(v.empty()) v.assign(R.D.fun.size(),-1); signed char& q=v[f]; if(q<0){ const std::string& n=R.D.fun[f]; auto e=[&](const char* p){ return n.rfind(p,0)==0; }; q=(e("draw_")&&!e("draw_set_")&&!e("draw_get"))||n=="shader_set"||n=="shader_reset"||e("shader_set_uniform")||(e("gpu_set_")&&n!="gpu_set_state")||n=="texture_set_stage"||n=="vertex_submit"||n=="surface_set_target"||n=="surface_reset_target"||n=="surface_copy"||n=="surface_copy_part"; } return q; }
 bool Runner::cambia(int cod){ if(cod<0||cod>=(int)D.cod.size()) return false; if(cambiaM.empty()) cambiaM.assign(D.cod.size(),-1); if(cambiaM[cod]>=0) return cambiaM[cod]; cambiaM[cod]=0;
     /* adornos: lo unico que cambian al dibujarse es su propia animacion; saltarlos no toca el juego */
     for(const char* o:{"ograss_Draw","ograss_renderer_Draw","oparalax_handler_new_Draw","oasset_renderer_Draw","obg_render_Draw","obg_draw_Draw","ofog_generator_Draw","obutterfly_black_Draw","owire_chain_Draw","owire_chain_big_Draw","owire_prim_Draw","oparticle_Draw","oparticle_climb_Draw","otree_over_new_Draw","osmall_fly_Draw"}) if(D.cod[cod].n.rfind(std::string("gml_Object_")+o,0)==0) return false;
