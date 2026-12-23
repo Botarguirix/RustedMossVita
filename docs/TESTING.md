@@ -51,3 +51,9 @@ Registro: `ux0:data/rustedmoss/registro.txt`. Cada línea empieza con los segund
 - `paquete` instala el VPK entero con `app install`; en la .79 falla con `0x80024302`, ahí la primera instalación es con VitaShell.
 - El agente no puede pulsar L ni R en los juegos: usar `prueba:` con `--mando`.
 - Reservar la consola antes. Si hay otra app abierta, se niega a seguir (`FORZAR=1`).
+
+## Medición en la Vita .75 (PCH-1101, 23-12-2026)
+
+Aplicación instalada a distancia con `vita-agent app install` (en la .79 ese paso falló). Los datos del juego se copiaron con `vita-agent fs upload`: unos 54 minutos para 473 MB en 326 archivos, casi todo por el coste fijo de cada archivo.
+
+71 entradas de salas (68 distintas) contra la medida anterior de la .79: carga de sala 826 → 213 ms de media, pasos 60,1 → 60,0 por segundo, imágenes 48,6 → 47,9, peor cuadro medio 36,8 → 33,9 ms, sin fallos ni avisos del vigía. Bajan de 59 pasos: `rm_lake_under_11` (58,1) y `rm_lake_3` (58,7).
