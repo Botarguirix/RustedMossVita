@@ -9,6 +9,7 @@
 - **Con la jugadora:** `--pon 1` la coloca junto a la primera puerta en cada sala del recorrido. Cada sala escribe sus errores en líneas `[fallo]`. No empezar en salas de desarrollo: dejan objetos que ensucian las siguientes.
 - **Comparar atajos:** `--sin vbo,uni,simple` apaga los atajos de dibujo; `--sin hilo` dibuja sin el segundo núcleo; `--mide 1` anota el tiempo de enviar a la gráfica; `--ventana N` elige cuántos pasos mide el perfil antes de `--pasos`.
 - **Menú MODS:** `--mando "2000=SELECT:6,2000=START:6"` (dentro de una partida). El guion sigue contando mientras el menú está abierto.
+- **Tinte barato:** `--lutbajo 1` (en la consola, las dos líneas en `prueba.txt`). Comparar capturas con `RM_HUELLA=1`.
 - **Aviso de logro:** `--llama 1880,steam_achievement_check`.
 - **Mods del juego:** copiar `mods/` a `work/partidas/NOMBRE/mods` con `mod_enabled = 1` y usar `SIGUE=1`. Salas con francotirador: 742, 745, 870.
 - **Perfil:** `cmake -S . -B build/perf -G Ninja -DPERFIL=ON`.

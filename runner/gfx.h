@@ -6,6 +6,7 @@ namespace gfx {
 extern bool mudo;   // cuadro que no se enseña: la logica corre pero no se manda nada a la grafica
 // Numeros de textura: 0..N-1 paginas del data.win; 1000+ creadas al vuelo; 100000+s superficie s; -1 blanca
 enum { DIN=1000, SUP=100000 };
+extern bool lutBajo; /* tinte de color a la resolucion del juego */
 struct V{ float x,y,z,u,v; uint8_t r,g,b,a; };
 struct Estado{ bool mezcla=true,test=false,niebla=false,zt=false,zw=false; int cull=0; int s=5,d=6,sa=5,da=6; bool masc[4]={true,true,true,true}; float ref=0; uint32_t colN=0; bool lin[8]={},rep[8]={}; };
 struct Campo{ int uso,n,desp; bool byte; };          // uso: 0 posicion 1 color 2 textura 3 normal 4 color2
