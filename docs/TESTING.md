@@ -9,6 +9,7 @@
 - **Con la jugadora:** `--pon 1` la coloca junto a la primera puerta en cada sala del recorrido; `--pon 2`, en el punto de guardado. Cada sala escribe sus errores en líneas `[fallo]`. No empezar en salas de desarrollo: dejan objetos que ensucian las siguientes.
 - **Comparar atajos:** `--sin vbo,uni,simple` apaga los atajos de dibujo; `--sin hilo` dibuja sin el segundo núcleo; `--mide 1` anota el tiempo de enviar a la gráfica; `--ventana N` elige cuántos pasos mide el perfil antes de `--pasos`.
 - **Menú MODS:** `--mando "2000=SELECT:6,2000=START:6"` (dentro de una partida). El guion sigue contando mientras el menú está abierto.
+- **Qué cuesta dibujar:** `--pix N` cuenta desde el paso N los píxeles por objeto y efecto (líneas `[pix]`). `--quita a,b` apaga efectos (`shd_…`), objetos o capas (`capa150`); `plano:shd_…` los dibuja sin ese efecto. Sirve para medir en la consola, no para jugar.
 - **Tinte barato:** activado; `--lutbajo 0` lo apaga (en la consola, las dos líneas en `prueba.txt`). Comparar capturas con `RM_HUELLA=1`.
 - **Aviso de logro:** `--llama 1880,steam_achievement_check`. Admite números y varias llamadas: `--llama "700,player_respawn,100;900,player_respawn,100"` mata a la jugadora.
 - **Guardar y continuar:** `--pon 2 --recorrido 1900,5000 --salas 81` y pulsar `2100=ABA:8`; después, la misma prueba con `SIGUE=1` y sin recorrido. Saltar con `--gira` no vale: guarda la posición de la sala inicial.
