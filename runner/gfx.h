@@ -1,7 +1,7 @@
 // GPU del runner: lotes de triangulos, estados de GameMaker, superficies, shaders del original y buferes de vertices.
 #pragma once
 #include "vm.h"
-extern bool gSinVbo,gSinUni,gSinSimple,gMideGl; extern double gTGl; /* atajos de dibujo: se apagan con --sin para comparar; --mide 1 suma el tiempo de enviar */
+extern bool gSinVbo,gSinUni,gSinSimple,gMideGl; extern double gTGl,gTFbo,gTLim; extern int gNGl,gNFbo,gNEng,gNLim; /* atajos de dibujo: se apagan con --sin para comparar; --mide 1 suma el tiempo de enviar */
 namespace gfx {
 extern bool mudo;   // cuadro que no se enseña: la logica corre pero no se manda nada a la grafica
 // Numeros de textura: 0..N-1 paginas del data.win; 1000+ creadas al vuelo; 100000+s superficie s; -1 blanca
