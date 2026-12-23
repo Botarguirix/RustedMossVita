@@ -1,7 +1,7 @@
 // GPU del runner: lotes de triangulos, estados de GameMaker, superficies, shaders del original y buferes de vertices.
 #pragma once
 #include "vm.h"
-extern bool gSinVbo,gSinUni,gSinSimple,gMideGl; extern double gTGl,gTFbo,gTLim; extern int gNGl,gNFbo,gNEng,gNLim; /* atajos de dibujo: se apagan con --sin para comparar; --mide 1 suma el tiempo de enviar */
+extern bool gSinHilo,gSinVbo,gSinUni,gSinSimple,gMideGl; extern double gTGl,gTFbo,gTLim; extern int gNGl,gNFbo,gNEng,gNLim; /* atajos de dibujo: se apagan con --sin para comparar; --mide 1 suma el tiempo de enviar */
 namespace gfx {
 extern bool mudo;   // cuadro que no se enseña: la logica corre pero no se manda nada a la grafica
 // Numeros de textura: 0..N-1 paginas del data.win; 1000+ creadas al vuelo; 100000+s superficie s; -1 blanca
@@ -14,7 +14,7 @@ extern Estado E;                                    // tras cambiarlo: tocado()
 extern int gDib,gVert; extern bool espia;           // espia: apunta cada dibujo en el registro
 bool iniciar(); void inicio(); void prepara();
 void tocado();                                      // vacia el lote antes de cambiar un estado
-void vaciar();
+void vaciar(); void calla(); void presenta();       // calla: termina todo lo pendiente (antes de hablar directamente con la grafica); presenta: ensena el cuadro
 void tri(int tex,const V* v,int n);
 bool tam(int tex,int& w,int& h);
 int nueva(int w,int h,const uint8_t* rgba); void borrar(int tex); bool leerTex(int tex,std::vector<uint8_t>& p,int& w,int& h);
@@ -24,5 +24,5 @@ extern float M[3][16];                              // 0 vista, 1 proyeccion, 2 
 void matriz(int i,const float* m); void orto(double x,double y,double w,double h,double ang=0); void mul(const float* a,const float* b,float* r);
 void shader(int i); int shaderActual(); bool shaderBien(int i); int uniforme(int sh,const std::string& n); int muestreador(int sh,const std::string& n); void pon(int u,const float* v,int comp,int n); void ponLista(int u,const std::vector<float>& v); void ponI(int u,int v); void ponM(int u,const float* m); void etapa(int e,int tex);
 void enviar(int prim,const Formato& f,const uint8_t* d,int n,int tex,unsigned& vbo,bool fijo); void borrarVbo(unsigned v);
-int copiaPantalla(); void cuadroNuevo(); size_t memTex();
+int copiaPantalla(); void paraCaptura(); void cuadroNuevo(); size_t memTex();
 }

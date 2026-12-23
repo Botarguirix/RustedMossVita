@@ -1,5 +1,6 @@
 #include <thread>
 #include <mutex>
+#include <condition_variable>
 #include <chrono>
 #include "plat.h"
 #define SDL_MAIN_HANDLED
@@ -40,8 +41,9 @@ double segundos(){ return SDL_GetPerformanceCounter()/(double)SDL_GetPerformance
 static void cb(void*,Uint8* s,int n){ M((int16_t*)s,n/4); }
 void sonido(void(*f)(int16_t*,int)){ M=f; SDL_AudioSpec a{}; a.freq=48000; a.format=AUDIO_S16SYS; a.channels=2; a.samples=1024; a.callback=cb; if(!SDL_OpenAudio(&a,nullptr)) SDL_PauseAudio(0); }
 std::string recurso(const char* n){ char* b=SDL_GetBasePath(); std::string r=std::string(b?b:"")+n; SDL_free(b); return r; }
-void hilo(void(*f)(),int){ std::thread(f).detach(); }
+void hilo(void(*f)(),int,int){ std::thread(f).detach(); }
 void duerme(int ms){ std::this_thread::sleep_for(std::chrono::milliseconds(ms)); }
+struct SenalPc{ std::mutex m; std::condition_variable c; int n=0; }; Senal::Senal(){ p=new SenalPc; } void Senal::da(){ auto* s=(SenalPc*)p; { std::lock_guard<std::mutex> q(s->m); s->n++; } s->c.notify_one(); } void Senal::espera(){ auto* s=(SenalPc*)p; std::unique_lock<std::mutex> q(s->m); s->c.wait(q,[&]{ return s->n>0; }); s->n--; }
 Cerrojo::Cerrojo(){ p=new std::mutex; } void Cerrojo::lock(){ ((std::mutex*)p)->lock(); } void Cerrojo::unlock(){ ((std::mutex*)p)->unlock(); }
 std::string guardado(const char* n){ return recurso(n); }
 std::string partida(const char* n){ if(const char* d=getenv("RM_PARTIDAS")) return std::string(d)+"/"+n; return guardado((std::string("partidas/")+n).c_str()); }
