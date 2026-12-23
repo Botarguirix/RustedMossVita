@@ -85,6 +85,7 @@ Val Runner::corre(int cod,const Val& yo_,const Val& otro_,Val* ar,int na,int dir
     #ifdef PERFIL
     int64_t pfi=0; PfC pfc(cod,pfi);
 #endif
+    if((size_t)cod<ataj.size()&&ataj[cod]){ Val r; if(atajo(cod,yo_,ar,na,dir,r)) return r; }
     Nivel nv; struct Act{ int& r; int a; Act(int& x,int v):r(x),a(x){ x=v; } ~Act(){ r=a; } } act(codAct,cod); if(!P){ P=(Val*)calloc(PILA,sizeof(Val)); pre.resize(D.cod.size()); } Pre* X=pre[cod]; if(!X) X=pre[cod]=compila(cod); if(sp+X->nloc+X->narg+na+600>PILA) lanzar("pila llena");
     Ctx c{yo_,otro_,cod}; Marco marco; const int L=sp; for(int i=0;i<X->nloc;i++) P[L+i].t=T_NDEF; sp+=X->nloc; const int A=sp,nA=std::max(na,X->narg); for(int i=0;i<na;i++) P[A+i]=std::move(ar[i*dir]); sp+=nA; const int base=sp; Val* const loc=P+L; Val* const arg=P+A; std::vector<Con> con; std::vector<Gancho> gan; static const int nArg=id("argument"),nCnt=id("argument_count"),nArgs=id("arguments"); Ins* const I=X->v.data(); const Ins* ip=I; int64_t cu=0; struct Cuenta{ int64_t& a; int64_t& b; ~Cuenta(){ a+=b; } } cta{instr,cu};
 #ifdef PERFIL

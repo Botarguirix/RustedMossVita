@@ -27,7 +27,7 @@ struct Inst:Obj{ int id=0,o=-1; double x=0,y=0,xp=0,yp=0,xs=0,ys=0,hs=0,vs=0,img
 inline Inst* aInst(Obj* o){ return o&&o->esInst?static_cast<Inst*>(o):nullptr; }
 struct Excep{ Val v; };
 struct Ctx{ Val yo,otro; int cod; };
-typedef Val(*Fn)(Ctx&,Val*,int);
+typedef Val(*Fn)(Ctx&,Val*,int); typedef bool(*Atajo)(const Val& yo,Val* a,int n,int dir,Val& r); void ponAtajos(); bool atajo(int cod,const Val& yo,Val* a,int n,int dir,Val& r); void finCompara(); void huella();
 struct Runner{
     Datos D; std::unordered_map<std::string,int> nom; std::vector<std::string> nombre; std::vector<int> varN; std::vector<Fn> bif; std::vector<int> funCod; std::vector<Val> estat; std::vector<char> estatOk; std::unordered_map<std::string,int> codN,funN,scrN;
     Val global; std::vector<Val> insts; std::unordered_map<int,Inst*> porId; std::vector<std::vector<int>> hijos; int sigId=100000,sala=-1,irA=-1; SalaD S; double fps=60; int64_t pasos=0,instr=0; bool fin=false; int codAct=-1; bool reinicia=false; std::map<int,std::pair<int,int>> medidas; int evTipo=0,evSub=0,evObj=-1; std::map<std::string,int> falta;
@@ -35,7 +35,7 @@ struct Runner{
     bool abrir(const std::string& ruta,std::string& e); void globales(); void entrar(int sala); void paso(); void dibujar();
     Val correr(int cod,const Val& yo,const Val& otro,std::vector<Val>& a){ return corre(cod,yo,otro,a.data(),(int)a.size(),1); } Val corre(int cod,const Val& yo,const Val& otro,Val* a,int n,int dir); Val llamar(const Val& f,Val yo,Val otro,std::vector<Val>& a); Val nuevo(const Val& f,Ctx& c,std::vector<Val>& a);
     Obj* destino(const Val& v,Ctx& c); Val leer(Obj* o,int n,bool bi); void poner(Obj* o,int n,const Val& v,bool bi); bool leerInt(Obj* o,int n,int ix,Val& r); bool ponerInt(Obj* o,int n,int ix,const Val& v);
-    Inst* crear(int o,double x,double y,int prof,int id=0,const InstD* d=nullptr); void destruir(Inst* i,bool ev=true); bool evento(Inst* i,int t,int s,int desde=-1); bool cambia(int cod); std::vector<signed char> cambiaM; bool es(int o,int p) const{ return o==p||(o>=0&&p>=0&&(anc[(size_t)o*ancW+(p>>5)]>>(p&31)&1)); } std::vector<uint32_t> anc; int ancW=0; std::vector<std::vector<Inst*>> porObj; void purga(); void recoge(); int evIx(int t,int s) const{ return t>=0&&t<16&&s>=0&&s<256?evN[t][s]:-1; } int16_t evN[16][256]; int nEv=0; struct EvT{ int16_t due; int cod; }; std::vector<EvT> evT; bool tieneEv(int o,int e) const{ return e>=0&&evT[(size_t)o*nEv+e].due>=0; } int fnDe(int n); int fnNativa(int n); std::vector<int> fnN; std::vector<Inst*> de(const Val& v,Ctx& c);
+    Inst* crear(int o,double x,double y,int prof,int id=0,const InstD* d=nullptr); void destruir(Inst* i,bool ev=true); bool evento(Inst* i,int t,int s,int desde=-1); bool cambia(int cod); std::vector<signed char> cambiaM; std::vector<Atajo> ataj; bool es(int o,int p) const{ return o==p||(o>=0&&p>=0&&(anc[(size_t)o*ancW+(p>>5)]>>(p&31)&1)); } std::vector<uint32_t> anc; int ancW=0; std::vector<std::vector<Inst*>> porObj; void purga(); void recoge(); int evIx(int t,int s) const{ return t>=0&&t<16&&s>=0&&s<256?evN[t][s]:-1; } int16_t evN[16][256]; int nEv=0; struct EvT{ int16_t due; int cod; }; std::vector<EvT> evT; bool tieneEv(int o,int e) const{ return e>=0&&evT[(size_t)o*nEv+e].due>=0; } int fnDe(int n); int fnNativa(int n); std::vector<int> fnN; std::vector<Inst*> de(const Val& v,Ctx& c);
 };
 extern Runner R; void registrar(); Val hacerArr(std::vector<Val> v={}); [[noreturn]] void lanzar(const std::string& s);
 extern std::map<std::string,Fn>& fns();

@@ -43,7 +43,7 @@ std::vector<std::string> ar;
 #ifdef PERFIL
     perfil(false);
 #endif
-    gfx::prepara(); t=segundos(); extra::antes(); R.globales(); registro("[vm] globales en %.2f s\n",segundos()-t); extra::iniciar(rec.ini!=0);
+    gfx::prepara(); t=segundos(); extra::antes(); ponAtajos(); R.globales(); registro("[vm] globales en %.2f s\n",segundos()-t); extra::iniciar(rec.ini!=0);
 #ifdef __vita__
     hilo(vigia,2);
 #endif
@@ -53,7 +53,7 @@ std::vector<std::string> ar;
 #ifdef PERFIL
         if(R.pasos==pasos-600) perfil(false); if(R.pasos==pasos-1) perfil(true);
 #endif
-        double ahora=segundos(),ms=(ahora-tAnt)*1000; tAnt=ahora; guiado(guion,(int)(R.pasos+pausa),m); if(extra::paso(m,ms)){ pausa++; presentaQuieto(!parado); parado=true; extra::dibuja(); if(cada&&(R.pasos+pausa)%cada==0){ char z[32]; snprintf(z,32,"_%05d.bmp",(int)(R.pasos+pausa)); captura((std::string(cap?cap:"cap")+z).c_str()); } presentar(); if(pasos&&pausa>20000) break; continue; } parado=false; if(gp&&R.pasos>=gp&&(R.pasos-gp)%gn==0){ int q=g0+(int)(R.pasos-gp)/gn; if(q>=g1) break; R.irA=q; } if(!rec.paso((int)R.pasos)) break; t=segundos(); ponMando(m); pasoTemporizadores(); R.paso(); if(!mira.empty()) mirar(mira); if(!llama.empty()&&R.pasos==atoi(llama.c_str())){ std::string q=llama.substr(llama.find(',')+1); auto f=R.funN.find("gml_Script_"+q); Val y; for(auto& z:R.insts) if(((Inst*)z.b)->viva&&R.D.obj[((Inst*)z.b)->o].n=="oplayer") y=z; if(f==R.funN.end()) registro("[llama] no existe %s\n",q.c_str()); else try{ std::vector<Val> v; Val w=R.llamar(Val::fun(f->second),y,y,v); registro("[llama] %s -> %s\n",q.c_str(),w.str().substr(0,200).c_str()); }catch(Excep& x){ Obj* e=x.v.obj(); registro("[llama] %s falla: %s\n",q.c_str(),(e?e->v[R.id("message")]:x.v).str().c_str()); } } double dl=segundos()-t; tl+=dl; gfx::espia=pasos&&R.pasos==espia; /* Dibujo a la mitad. "deuda": ms de retraso contra 60 pasos por segundo. Con retraso, el paso no se ensena; con adelanto (dos pasos caben de sobra) se espera, para que el juego no vaya rapido */
+        double ahora=segundos(),ms=(ahora-tAnt)*1000; tAnt=ahora; guiado(guion,(int)(R.pasos+pausa),m); if(extra::paso(m,ms)){ pausa++; presentaQuieto(!parado); parado=true; extra::dibuja(); if(cada&&(R.pasos+pausa)%cada==0){ char z[32]; snprintf(z,32,"_%05d.bmp",(int)(R.pasos+pausa)); captura((std::string(cap?cap:"cap")+z).c_str()); } presentar(); if(pasos&&pausa>20000) break; continue; } parado=false; if(gp&&R.pasos>=gp&&(R.pasos-gp)%gn==0){ int q=g0+(int)(R.pasos-gp)/gn; if(q>=g1) break; R.irA=q; } if(!rec.paso((int)R.pasos)) break; t=segundos(); ponMando(m); pasoTemporizadores(); R.paso(); huella(); if(!mira.empty()) mirar(mira); if(!llama.empty()&&R.pasos==atoi(llama.c_str())){ std::string q=llama.substr(llama.find(',')+1); auto f=R.funN.find("gml_Script_"+q); Val y; for(auto& z:R.insts) if(((Inst*)z.b)->viva&&R.D.obj[((Inst*)z.b)->o].n=="oplayer") y=z; if(f==R.funN.end()) registro("[llama] no existe %s\n",q.c_str()); else try{ std::vector<Val> v; Val w=R.llamar(Val::fun(f->second),y,y,v); registro("[llama] %s -> %s\n",q.c_str(),w.str().substr(0,200).c_str()); }catch(Excep& x){ Obj* e=x.v.obj(); registro("[llama] %s falla: %s\n",q.c_str(),(e?e->v[R.id("message")]:x.v).str().c_str()); } } double dl=segundos()-t; tl+=dl; gfx::espia=pasos&&R.pasos==espia; /* Dibujo a la mitad. "deuda": ms de retraso contra 60 pasos por segundo. Con retraso, el paso no se ensena; con adelanto (dos pasos caben de sobra) se espera, para que el juego no vaya rapido */
         static const bool fuerza=getenv("RM_SALTA")!=nullptr; static double deuda=0; deuda=std::max(-17.,std::min(34.,deuda+ms-1000./60));
 #ifdef __vita__
         if(extra::mitad()&&deuda<-2&&!rec.ini){ duerme((int)(-deuda)); }
@@ -62,4 +62,5 @@ std::vector<std::string> ar;
 #ifdef PGO_GEN
     plat::pgoVuelca();
 #endif
+    finCompara();
     std::vector<std::pair<int,std::string>> f; for(auto& x:R.falta) f.push_back({x.second,x.first}); std::sort(f.rbegin(),f.rend()); if(pasos) for(auto& z:R.insts){ auto* i=(Inst*)z.b; registro("[inst] %s x=%.0f y=%.0f vis=%d act=%d prof=%.0f spr=%d\n",R.D.obj[i->o].n.c_str(),i->x,i->y,i->vis,i->activa,i->prof,i->spr); if(R.insts.size()>80) break; } registro("[gpu] %d dibujos, %d vertices, %d MiB de paginas\n",gfx::gDib,gfx::gVert,(int)(gfx::memTex()>>20)); registro("[resumen] sala %d %s, %d instancias, %lld pasos, %d avisos distintos\n",R.sala,R.S.n.c_str(),(int)R.insts.size(),(long long)R.pasos,(int)f.size()); for(size_t i=0;i<f.size()&&i<60;i++) registro("  %6d  %s\n",f[i].first,f[i].second.c_str()); fflush(stdout); sonidoFuera(); cerrar(); _Exit(0); }
