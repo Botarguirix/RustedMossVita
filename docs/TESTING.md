@@ -38,3 +38,12 @@ Registro: `ux0:data/rustedmoss/registro.txt`. Cada línea empieza con los segund
 - Con recortes y perfil nuevo (binario sin la opción Logros): media 43,2 fps; `rm_temple_mid_0` 32,9 y `rvt_a4` 33,0 no mejoran.
 - Logros desde menú principal y pausa: abrir y volver, vistos en la .79 con capturas. Aviso emergente y «Ir al menú» tras el cambio: solo PC.
 - Dibujo a la mitad: en los cuadros no pintados solo corren los dibujos que escriben estado. 17 salas en la .79: 53,7 pasos por segundo (antes 43,2). En PC, gira completa con `RM_SALTA=1` y mismos tipos de error. Jefes: sin probar jugando.
+
+## Probar en la consola con una orden
+
+`tools/vita_rapido.sh instala abre 'hasta:tiempo. sala rm_menu' cap:menu log:menu cierra`: cambia el motor sin VitaShell, abre, espera mirando el registro, saca foto y baja el registro (en `work/fotos/`). Lista de pasos: `tools/vita_rapido.sh` sin argumentos.
+
+- Usa vita-agent (guía `VITA_AGENT.md` de VitaComun4Claude). VitaCompanion es incompatible con él.
+- `paquete` instala el VPK entero con `app install`; en la .79 falla con `0x80024302`, ahí la primera instalación es con VitaShell.
+- El agente no puede pulsar L ni R en los juegos: usar `prueba:` con `--mando`.
+- Reservar la consola antes. Si hay otra app abierta, se niega a seguir (`FORZAR=1`).

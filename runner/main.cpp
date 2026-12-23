@@ -43,7 +43,7 @@ std::vector<std::string> ar;
 #ifdef PERFIL
     perfil(false);
 #endif
-    gfx::prepara(); t=segundos(); R.globales(); registro("[vm] globales en %.2f s\n",segundos()-t); extra::iniciar(rec.ini!=0);
+    gfx::prepara(); t=segundos(); extra::antes(); R.globales(); registro("[vm] globales en %.2f s\n",segundos()-t); extra::iniciar(rec.ini!=0);
 #ifdef __vita__
     hilo(vigia,2);
 #endif

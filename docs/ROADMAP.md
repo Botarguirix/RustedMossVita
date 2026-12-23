@@ -22,7 +22,8 @@
 - 🖥️ Mods del propio juego (carpeta `mods`): el de ejemplo, orejas de conejo a los francotiradores, se ve en 3 salas sin avisos.
 - Memoria: las 27 páginas de textura ocupan 84 MiB en DXT5 (la 25 y la 26 van exactas). Se preparan en la consola la primera vez.
 
-- ⬜ Atasco visto por el usuario al jugar: el registro se corta en `rm_hook_tutorial_0` sin error ni volcado. No se ha repetido (PC y .79 guardan dos veces bien). Queda un vigilante que escribe `[vigia]` en `registro.txt` con el código donde se quedó.
+- ⬜ Atasco tras el segundo guardado (el usuario no podía avanzar). Esa sala, `rm_test_4_alt_3`, solo se pasa con el gancho, que estaba en el panel trasero. Ahora el gancho va en L y el salto en X (✅ visto en la .79; se cambia en MODS). Falta que el usuario confirme que era eso. Queda el vigilante `[vigia]` en `registro.txt`.
+- ✅ La pantalla de datos de la partida iba a 3 cuadros por segundo en la consola: el juego llama a `file_exists` 7 veces por cuadro y se leía el archivo entero. Ahora se recuerda la respuesta: dibujo de 71 a 10 ms.
 
 ## Qué falta, en orden
 1. ⬜ Oír el sonido en la consola.
