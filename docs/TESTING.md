@@ -21,7 +21,7 @@ Medido en la .79 (17 salas, 22-12-2026): de 35,7 a 40,6 fps de media; lógica 12
 
 ## Comprobar los atajos
 
-`bash tools/compara_atajos.sh` (PC, 1 minuto) recorre 6 tramos de salas con `RM_COMPARA=1`: cada atajo de `runner/atajos.cpp` se ejecuta también con el código original desde el mismo estado y se compara el resultado y lo escrito. Debe acabar con `distintas 0`; hay que pasarlo al añadir o cambiar un atajo. `cede` son las veces que el atajo deja el trabajo al original. `RM_NOATAJO=texto` deja fuera los que contengan ese texto; `RM_SIN_ATAJOS=1` los apaga. `tools/gmleg.py data.win SCRIPT` enseña un script del juego en texto legible.
+`bash tools/compara_atajos.sh` (PC, 1 minuto) recorre 6 tramos de salas con `RM_COMPARA=1`: cada atajo de `runner/atajos.cpp` se ejecuta también con el código original desde el mismo estado y se compara el resultado y lo escrito. Debe acabar con `distintas 0`; hay que pasarlo al añadir o cambiar un atajo. `cede` son las veces que el atajo deja el trabajo al original. `RM_SIN_CASOS=1` apaga el salto directo de los `switch` largos. `RM_NOATAJO=texto` deja fuera los que contengan ese texto; `RM_SIN_ATAJOS=1` los apaga. `tools/gmleg.py data.win SCRIPT` enseña un script del juego en texto legible.
 
 ## Instalar
 1. Copiar a `ux0:data/rustedmoss/` el `data.win`, los `.ogg` y las carpetas del juego de Steam.
