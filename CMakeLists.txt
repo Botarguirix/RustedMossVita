@@ -31,8 +31,8 @@ if(VITA)
     list(APPEND LIBS gcov c)
   elseif(PGO STREQUAL "use")
     set_property(TARGET musgo PROPERTY INTERPROCEDURAL_OPTIMIZATION FALSE)  # con las medidas, lto1 de GCC 15 se cae
-    target_compile_options(musgo PRIVATE -fprofile-use -fno-profile-values -fprofile-partial-training -Wno-missing-profile -Wno-coverage-mismatch)
-    target_link_options(musgo PRIVATE -fprofile-use -fno-profile-values -fprofile-partial-training)
+    target_compile_options(musgo PRIVATE -fprofile-use -fprofile-correction -fno-profile-values -fprofile-partial-training -Wno-missing-profile -Wno-coverage-mismatch)
+    target_link_options(musgo PRIVATE -fprofile-use -fprofile-correction -fno-profile-values -fprofile-partial-training)
   endif()
   # Arte del usuario (icono y LiveArea): fuera de git; sin el, el VPK sale con lo basico
   set(ARTE ${CMAKE_SOURCE_DIR}/vita/sce_sys_personal)
