@@ -27,7 +27,7 @@ struct Inst:Obj{ int id=0,o=-1; double x=0,y=0,xp=0,yp=0,xs=0,ys=0,hs=0,vs=0,img
 inline Inst* aInst(Obj* o){ return o&&o->esInst?static_cast<Inst*>(o):nullptr; }
 struct Excep{ Val v; };
 struct Ctx{ Val yo,otro; int cod; };
-typedef Val(*Fn)(Ctx&,Val*,int); typedef bool(*Atajo)(const Val& yo,Val* a,int n,int dir,Val& r); void ponAtajos(); bool atajo(int cod,const Val& yo,Val* a,int n,int dir,Val& r); void finCompara(); void huella();
+typedef Val(*Fn)(Ctx&,Val*,int); typedef bool(*Atajo)(const Val& yo,Val* a,int n,int dir,Val& r); extern double gPausa; /* ms de pausa de impacto pedida por el juego */ void ponAtajos(); bool atajo(int cod,const Val& yo,Val* a,int n,int dir,Val& r); void finCompara(); void huella();
 struct Runner{
     Datos D; std::unordered_map<std::string,int> nom; std::vector<std::string> nombre; std::vector<int> varN; std::vector<Fn> bif; std::vector<int> funCod; std::vector<Val> estat; std::vector<char> estatOk; std::unordered_map<std::string,int> codN,funN,scrN;
     Val global; std::vector<Val> insts; std::unordered_map<int,Inst*> porId; std::vector<std::vector<int>> hijos; int sigId=100000,sala=-1,irA=-1; SalaD S; double fps=60; int64_t pasos=0,instr=0; bool fin=false; int codAct=-1; bool reinicia=false; std::map<int,std::pair<int,int>> medidas; int evTipo=0,evSub=0,evObj=-1; std::map<std::string,int> falta;

@@ -10,7 +10,7 @@ std::map<std::string,Fn>& fns(){ static std::map<std::string,Fn> m; return m; }
 #define NU (void)c;(void)a;(void)k;
 static double N(Val* a,int k,int i,double d=0){ return i<k&&a[i].t!=T_IND?a[i].num():d; }
 static Inst* yo(Ctx& c){ return aInst(c.yo.obj()); }
-void cajaInst(Inst*,double*); static uint32_t sem=1; static double azar(){ sem=sem*1664525u+1013904223u; return (sem>>1)/2147483648.; }
+void cajaInst(Inst*,double*); static uint32_t sem=1; uint32_t& semilla(){ return sem; } static double azar(){ sem=sem*1664525u+1013904223u; return (sem>>1)/2147483648.; }
 template<class T> struct Banco{ std::vector<T*> v; int nuevo(){ for(size_t i=0;i<v.size();i++) if(!v[i]){ v[i]=new T; return (int)i; } v.push_back(new T); return (int)v.size()-1; } T* en(const Val& x){ double d=x.t==T_IND?-1:x.num(); return d>=0&&d<v.size()?v[(int)d]:nullptr; } T& de(const Val& x,const char* q){ T* p=en(x); if(!p) lanzar(std::string("no existe ")+q); return *p; } void quita(const Val& x){ T* p=en(x); if(p){ delete p; v[(int)x.num()]=nullptr; } } };
 struct Clave{ bool operator()(const Val& a,const Val& b) const{ bool x=a.t==T_STR,y=b.t==T_STR; if(x!=y) return x<y; if(x) return a.s()<b.s(); return a.num()<b.num(); } };
 typedef std::map<Val,Val,Clave> Mapa; typedef std::vector<Val> Lista; struct Rejilla{ int w=0,h=0; std::vector<Val> v; Val& en(int x,int y){ return v[(size_t)x*h+y]; } }; /* por columnas: ensanchar de una en una (lo hace Scribble con cada letra) no copia la tabla */ struct Buf{ std::vector<uint8_t> d; size_t p=0; int tipo=0; };

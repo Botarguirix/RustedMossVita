@@ -66,6 +66,12 @@ static void mete(VB& b,const void* p,size_t n){ b.d.insert(b.d.end(),(const uint
 std::vector<uint8_t>* datosBuf(const Val& v); size_t* posBuf(const Val& v); int bufNuevo(std::vector<uint8_t> d);
 static void m16(const Val& v,float* m){ auto* a=v.arr(); if(!a||a->v.size()<16) lanzar("matriz no valida"); for(int i=0;i<16;i++) m[i]=(float)a->v[i].num(); } static Val vm16(const float* m){ std::vector<Val> r; for(int i=0;i<16;i++) r.push_back((double)m[i]); return hacerArr(r); }
 static CapaD* cp(const Val& v);
+// Choque simple con los muros: cualquier casilla que no sea vacia (0 y 96-99)
+static bool muros(const Val& yo,const Val& px,const Val& py,const Val& capa,Val& r){ Inst* o=aInst(yo.obj()); if(!o||!px.esNum()||!py.esNum()) return false; static const int b[4]={R.id("bbox_left"),R.id("bbox_top"),R.id("bbox_right"),R.id("bbox_bottom")}; CapaD* q=cp(capa); if(!q||q->tiles.empty()||q->tset<0) return false; int c[4]; const auto& T=R.D.tset[q->tset];
+    for(int i=0;i<4;i++){ Val v; if(!R.leerInt(o,b[i],-1,v)) return false; bool h=!(i&1); double p=v.num()+(h?px.num()-o->x:py.num()-o->y); p=h?std::max(8.,std::min(R.S.w-8.,p)):std::max(0.,std::min((double)R.S.h,p)); c[i]=(int)std::floor(h?(p-q->x)/T.tw:(p-q->y)/T.th); }
+    for(int x=c[0];x<=c[2];x++) for(int y=c[1];y<=c[3];y++){ uint32_t t=x>=0&&y>=0&&x<q->tw&&y<q->th?q->tiles[y*q->tw+x]&0x7ffff:0x7ffff; if(t!=0&&(t<96||t>99)){ r=Val(1); return true; } } r=Val(0); return true; }
+bool atajoMuros2(const Val& yo,Val* a,int n,int dir,Val& r){ return n>2&&muros(yo,a[0],a[dir],a[2*dir],r); }
+bool atajoMuros3(const Val& yo,Val* a,int n,int dir,Val& r){ static const int L=R.id("layer_col"); Obj* o=yo.obj(); if(!o||n<2) return false; auto l=o->v.find(L); return l!=o->v.end()&&muros(yo,a[0],a[dir],l->second,r); }
 // ¿Choca con los muros de la sala? Las casillas en rampa (2, 3 y 4) van por el codigo original.
 bool atajoMuros(const Val& yo,Val* a,int n,int dir,Val& r){ Inst* o=aInst(yo.obj()); if(!o||n<2||!a[0].esNum()||!a[dir].esNum()) return false; static const int L=R.id("layer_col"),W=R.id("room_grid_width"),H=R.id("room_grid_height"),b[4]={R.id("bbox_left"),R.id("bbox_right"),R.id("bbox_top"),R.id("bbox_bottom")}; Ctx c{yo,Val(),0};
     static const Fn hay=fns()["instance_exists"],toca=fns()["place_meeting"]; Val z(708); if(!hay(c,&z,1).si()){ r=Val(0); return true; } z=Val(820); if(hay(c,&z,1).si()){ Val p[3]={a[0],a[dir],Val(820)}; if(toca(c,p,3).si()){ r=Val(1); return true; } }
