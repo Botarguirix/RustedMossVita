@@ -143,8 +143,10 @@ void Runner::globales(){ int bien=0,mal=0; std::vector<Val> a; for(int g:D.glob)
 // Un codigo de dibujo "cambia algo" si escribe fuera de sus variables locales o crea/borra cosas. Los que no, se pueden
 // saltar en los cuadros que no se ensenan sin tocar la logica del juego.
 bool Runner::cambia(int cod){ if(cod<0||cod>=(int)D.cod.size()) return false; if(cambiaM.empty()) cambiaM.assign(D.cod.size(),-1); if(cambiaM[cod]>=0) return cambiaM[cod]; cambiaM[cod]=0;
+    /* adornos: lo unico que cambian al dibujarse es su propia animacion; saltarlos no toca el juego */
+    for(const char* o:{"ograss_Draw","ograss_renderer_Draw","oparalax_handler_new_Draw","oasset_renderer_Draw","obg_render_Draw","obg_draw_Draw","ofog_generator_Draw","obutterfly_black_Draw","owire_chain_Draw","owire_chain_big_Draw"}) if(D.cod[cod].n.rfind(std::string("gml_Object_")+o,0)==0) return false;
     if((int)pre.size()<(int)D.cod.size()) pre.resize(D.cod.size()); Pre* X=pre[cod]; if(!X) X=pre[cod]=compila(cod); bool r=false;
-    for(auto& i:X->v){ if(i.op==O_PYO||i.op==O_PGLO||(i.op==O_PGEN&&i.b!=-7)) r=true; else if(i.op==O_SCR) r=cambia(i.a);
+    for(auto& i:X->v){ bool esc=i.op==O_PYO||i.op==O_PGLO||(i.op==O_PGEN&&i.b!=-7); if(esc&&i.a>=0&&i.a<(int)R.nombre.size()&&R.nombre[i.a].rfind("lac_",0)==0) continue; /* resto de GMLive, codigo muerto */ if(esc||i.op==O_CALLV) r=true; else if(i.op==O_SCR) r=cambia(i.a);
         else if(i.op==O_BIF){ const std::string& n=D.fun[i.a]; for(const char* p:{"instance_create","instance_destroy","instance_change","ds_","variable_","event_","audio_","room_","array_push","array_set","array_delete","array_insert","array_resize","alarm_set"}) if(n.rfind(p,0)==0){ r=true; break; } }
         if(r) break; }
     cambiaM[cod]=r; return r; }
