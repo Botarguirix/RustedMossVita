@@ -2,6 +2,7 @@
 #include "gfx.h"
 #include <algorithm>
 #include <cstring>
+#include <map>
 #include <set>
 using namespace plat;
 void letra(double x,double y,const std::string& s,double esc,uint32_t col,double alfa,int hal); double letraAncho(const std::string& s,double esc);
@@ -19,7 +20,7 @@ static std::vector<Lg> L={
 static std::set<std::string> ganados; static bool noGuarda=false;
 static int gancho=1,ganchoIni=1; static int rapido=1; static int recorte=1; static int iconos=0,panel=1,verFps=0,modsJuego=0;                 // iconos 0 Vita 1 Xbox; panel 0 no 1 arriba 2 entero 3 delante
 static uint32_t ult=0; static bool soloLista=false; static bool abierto=false,lista=false,suelta=false,modsCambio=false; static int cur=0,arriba=0; static double avisoT=0,msM=16.7; static std::vector<std::string> avisos;
-static std::vector<uint32_t> oriX,oriV; static int sX=-1;
+static std::vector<std::string> idsAviso; static std::vector<uint32_t> oriX,oriV; static int sX=-1;
 
 static std::vector<std::string> trozos(const std::string& s,char c){ std::vector<std::string> r; size_t p=0; for(;;){ size_t q=s.find(c,p); r.push_back(s.substr(p,q==std::string::npos?q:q-p)); if(q==std::string::npos) return r; p=q+1; } }
 static void guarda(){ if(noGuarda) return; char b[160]; snprintf(b,160,"iconos=%d\npanel=%d\nfps=%d\nrecorte=%d\nrapido=%d\ngancho=%d\n",iconos,panel,verFps,recorte,rapido,gancho); escribeJuego("mods.ini",b); }
@@ -28,6 +29,12 @@ static void guardaLogros(){ if(noGuarda) return; std::string t; for(auto& x:gana
 static uint32_t panelIcono(bool der){ static const char* D[16]={"................","................","................","..############..",".#............#.","#..aaaa..bbbb..#","#..aaaa..bbbb..#","#..aaaa..bbbb..#","#..aaaa..bbbb..#","#..............#",".#............#.","..############..","................","................","................","................"};
     std::vector<uint8_t> p(16*16*4,0); for(int y=0;y<16;y++) for(int x=0;x<16;x++){ char c=D[y][x]; bool borde=(c=='a'||c=='b')&&(x==3||x==6||x==9||x==12||y==5||y==8); if(c=='#'||(c==(der?'b':'a'))||((c=='a'||c=='b')&&borde&&(x+y)%2==0)) memset(&p[(y*16+x)*4],255,4); }
     Trozo t{}; t.w=t.tw=t.bw=t.h=t.th=t.bh=16; t.tex=(int16_t)gfx::nueva(16,16,p.data()); R.D.extra.push_back(t); return 0xF0000000u+(uint32_t)R.D.extra.size()-1; }
+// Iconos oficiales de los logros (tools/logros_steam.py): color y apagado, 64x64
+static std::map<std::string,std::pair<int,int>> iconosLogro;
+static void cargaIconos(){ bool ok; std::string t=leeJuego("logros_iconos.bin",ok); const size_t I=64*64*4,N=64+2*I; if(!ok) return;
+    for(size_t p=0;p+N<=t.size();p+=N){ const uint8_t* q=(const uint8_t*)t.data()+p+64; iconosLogro[std::string(t.data()+p,strnlen(t.data()+p,63))]={gfx::nueva(64,64,q),gfx::nueva(64,64,q+I)}; } }
+static bool icono(const std::string& id,bool ganado,float x,float y,float t){ auto q=iconosLogro.find(id); if(q==iconosLogro.end()) return false;
+    gfx::V v[6]={{x,y,0,0,0,255,255,255,255},{x+t,y,0,1,0,255,255,255,255},{x+t,y+t,0,1,1,255,255,255,255},{x,y,0,0,0,255,255,255,255},{x+t,y+t,0,1,1,255,255,255,255},{x,y+t,0,0,1,255,255,255,255}}; gfx::tri(ganado?q->second.first:q->second.second,v,6); return true; }
 static void aplica(){ if(sX>=0) R.D.spr[sX].cuadros=iconos?oriX:oriV; ponTactil(panel); }
 
 static void parcheaMenus();
@@ -38,14 +45,14 @@ void iniciar(bool prueba){ parcheaMenus(); noGuarda=prueba; bool ok; std::string
     t=leeJuego("mods/meta_info.ini",ok); size_t q=t.find("mod_enabled"); if(!ok) modsJuego=-1; else if(q!=std::string::npos&&(q=t.find('=',q))!=std::string::npos){ q++; while(q<t.size()&&(t[q]==' '||t[q]=='"')) q++; modsJuego=q<t.size()&&t[q]=='1'; }
     int sV=-1; for(size_t i=0;i<R.D.spr.size();i++){ if(R.D.spr[i].n=="sgamepad_input") sX=(int)i; if(R.D.spr[i].n=="sgamepad_input_ps4") sV=(int)i; }
     if(sX>=0&&sV>=0&&R.D.spr[sX].cuadros.size()==22&&R.D.spr[sV].cuadros.size()==22){ oriX=R.D.spr[sX].cuadros; oriV=R.D.spr[sV].cuadros; oriV[5]=panelIcono(false); oriV[7]=panelIcono(true); } else sX=-1;
-    aplica(); registro("[extra] %d de %d logros, iconos %d, panel %d, mods del juego %d\n",(int)ganados.size(),(int)L.size(),iconos,panel,modsJuego); }
+    aplica(); cargaIconos(); registro("[extra] %d iconos de logro\n",(int)iconosLogro.size()); registro("[extra] %d de %d logros, iconos %d, panel %d, mods del juego %d\n",(int)ganados.size(),(int)L.size(),iconos,panel,modsJuego); }
 bool logro(const std::string& id){ return ganados.count(id)>0; }
-void gana(const std::string& id){ if(!ganados.insert(id).second) return; guardaLogros(); std::string n=id; for(auto& l:L) if(l.id==id) n=l.nom; avisos.push_back(n); registro("[logro] %s\n",id.c_str()); }
+void gana(const std::string& id){ if(!ganados.insert(id).second) return; guardaLogros(); std::string n=id; for(auto& l:L) if(l.id==id) n=l.nom; avisos.push_back(n); idsAviso.push_back(id); registro("[logro] %s\n",id.c_str()); }
 
 static void cambiaMods(){ bool ok; std::string t=leeJuego("mods/meta_info.ini",ok); size_t q=t.find("mod_enabled"); if(!ok||q==std::string::npos) return; size_t f=t.find('\n',q); if(f==std::string::npos) f=t.size(); t.replace(q,f-q,std::string("mod_enabled = ")+(modsJuego?"0":"1")+(f&&t[f-1]=='\r'?"\r":"")); if(!noGuarda&&escribeJuego("mods/meta_info.ini",t)){ modsJuego=!modsJuego; modsCambio=!modsCambio; } }
 static const int OPC=9; static const int PAUSA=2;
 static void toca(int o,int d){ if(o==0){ if(d==0){ lista=true; arriba=0; } return; } int s=d<0?-1:1; if(o==1) iconos=!iconos; if(o==2) panel=(panel+s+4)%4; if(o==3) verFps=!verFps; if(o==4){ if(modsJuego>=0) cambiaMods(); return; } if(o==5) recorte=!recorte; if(o==6) rapido=!rapido; if(o==7) gancho=!gancho; if(o==8){ if(d==0) abierto=false; return; } aplica(); guarda(); }
-bool paso(Mando& m,double ms){ static double rep=0; msM+=(std::min(ms,200.)-msM)*.05; if(!avisos.empty()){ avisoT+=ms/1000; if(avisoT>4){ avisos.erase(avisos.begin()); avisoT=0; } }
+bool paso(Mando& m,double ms){ static double rep=0; msM+=(std::min(ms,200.)-msM)*.05; if(!avisos.empty()){ avisoT+=ms/1000; if(avisoT>4){ avisos.erase(avisos.begin()); if(!idsAviso.empty()) idsAviso.erase(idsAviso.begin()); avisoT=0; } }
     if(!abierto){ if(suelta){ if(m.b) { m.b=m.pulsado=0; m.mb=0; return false; } suelta=false; } if((m.b&SELECT)&&(m.b&START)&&(m.pulsado&(SELECT|START))){ abierto=true; lista=false; cur=0; m.pulsado=0; ult=m.b; rep=0; return true; } return false; }
     uint32_t p=m.b&~ult; if(m.ly<-.6f) p|=0; uint32_t dir=m.b&(ARR|ABA|IZQ|DER); if(dir&&dir==(ult&(ARR|ABA|IZQ|DER))){ rep+=ms; if(rep>350){ p|=dir&(ARR|ABA); rep-=90; } } else rep=0; ult=m.b;
     if(lista){ int N=(int)L.size(),V=7; if(p&ARR) arriba--; if(p&ABA) arriba++; if(p&(IZQ|BOT_L)) arriba-=V; if(p&(DER|BOT_R)) arriba+=V; arriba=std::max(0,std::min(arriba,N-V)); if(p&(CIRC|CRUZ)){ lista=false; if(soloLista) abierto=soloLista=false; } }
@@ -61,9 +68,9 @@ static const uint32_t ORO=0x40a0ff,CLARO=0xe0f0f0,GRIS=0x808a88;   // color en B
 static void copa(float x,float y,float t){ float u=t/46; uint32_t c=0x20b8f0; caja(x,y,t,t,0x1a2226,255); caja(x+13*u,y+8*u,20*u,16*u,c,255); caja(x+8*u,y+10*u,5*u,8*u,c,255); caja(x+33*u,y+10*u,5*u,8*u,c,255); caja(x+20*u,y+24*u,6*u,8*u,c,255); caja(x+14*u,y+32*u,18*u,5*u,c,255); }
 void dibuja(){ if(!abierto&&avisos.empty()&&!verFps) return; using namespace gfx; vaciar(); shader(-1); tocado(); E=Estado(); tocado(); float id[16]={1,0,0,0,0,1,0,0,0,0,1,0,0,0,0,1}; matriz(2,id); orto(0,0,960,544);
     if(verFps){ char b[40]; snprintf(b,40,"%.0f FPS",msM>0?1000/msM:0); caja(4,4,(float)letraAncho(b,2)+16,30,0,170); letra(12,6,b,2,CLARO,1,0); }
-    if(!avisos.empty()){ float w=std::max(460.f,(float)letraAncho(avisos[0],3)+108),x=(960-w)/2,y=12; if(avisoT<.3) y-=(float)(.3-avisoT)*340; if(avisoT>3.7) y-=(float)(avisoT-3.7)*340; marco(x,y,w,84); copa(x+14,y+14,56); letra(x+84,y+8,"¡Logro desbloqueado!",2,ORO,1,0); letra(x+84,y+38,avisos[0],3,CLARO,1,0); }
+    if(!avisos.empty()){ float w=std::max(460.f,(float)letraAncho(avisos[0],3)+108),x=(960-w)/2,y=12; if(avisoT<.3) y-=(float)(.3-avisoT)*340; if(avisoT>3.7) y-=(float)(avisoT-3.7)*340; marco(x,y,w,84); if(idsAviso.empty()||!icono(idsAviso[0],true,x+14,y+14,56)) copa(x+14,y+14,56); letra(x+84,y+8,"¡Logro desbloqueado!",2,ORO,1,0); letra(x+84,y+38,avisos[0],3,CLARO,1,0); }
     if(abierto){ caja(0,0,960,544,0,150); marco(90,40,780,464); char b[120]; int N=(int)L.size(),g=0; for(auto& l:L) g+=ganados.count(l.id)>0;
-        if(lista){ snprintf(b,120,"Logros: %d de %d",g,N); letra(480,54,b,3,ORO,1,1); for(int i=0;i<7&&arriba+i<N;i++){ auto& l=L[arriba+i]; bool si=ganados.count(l.id)>0; float y=104.f+i*52; caja(118,y+4,20,20,si?ORO:0x404844,255); if(!si) caja(121,y+7,14,14,0x100d0a,255); letra(156,y-4,l.oculto&&!si?"Logro oculto":l.nom,2.5,si?CLARO:GRIS,1,0); std::string d=l.oculto&&!si?"Sigue jugando para descubrirlo":l.des; if(letraAncho(d,2)<=680) letra(156,y+22,d,2,GRIS,1,0); else{ size_t c=d.rfind(' ',d.size()/2+6); if(c==std::string::npos) c=d.size()/2; letra(156,y+20,d.substr(0,c),1.5,GRIS,1,0); letra(156,y+34,d.substr(c+1),1.5,GRIS,1,0); } } caja(848,104,6,364,0x303632,255); caja(848,104+364.f*arriba/N,6,364.f*7/N,ORO,255); letra(480,472,"Arriba / abajo: mover     Círculo: volver",2,GRIS,1,1); }
+        if(lista){ snprintf(b,120,"Logros: %d de %d",g,N); letra(480,54,b,3,ORO,1,1); for(int i=0;i<7&&arriba+i<N;i++){ auto& l=L[arriba+i]; bool si=ganados.count(l.id)>0; float y=104.f+i*52; if(!icono(l.id,si,110,y-6,48)){ caja(118,y+4,20,20,si?ORO:0x404844,255); if(!si) caja(121,y+7,14,14,0x100d0a,255); } letra(170,y-4,l.oculto&&!si?"Logro oculto":l.nom,2.5,si?CLARO:GRIS,1,0); std::string d=l.oculto&&!si?"Sigue jugando para descubrirlo":l.des; if(letraAncho(d,2)<=680) letra(170,y+22,d,2,GRIS,1,0); else{ size_t c=d.rfind(' ',d.size()/2+6); if(c==std::string::npos) c=d.size()/2; letra(170,y+20,d.substr(0,c),1.5,GRIS,1,0); letra(170,y+34,d.substr(c+1),1.5,GRIS,1,0); } } caja(848,104,6,364,0x303632,255); caja(848,104+364.f*arriba/N,6,364.f*7/N,ORO,255); letra(480,472,"Arriba / abajo: mover     Círculo: volver",2,GRIS,1,1); }
         else{ static const char* P[]={"apagado","solo arriba","entero","pantalla de delante"}; letra(480,54,"MODS",4,ORO,1,1); snprintf(b,120,"Logros: %d de %d",g,N); std::string T[OPC]={b,std::string("Iconos de botones: ")+(iconos?"Xbox":"PS Vita"),std::string("Gatillos táctiles: ")+P[panel],std::string("Mostrar FPS: ")+(verFps?"sí":"no"),std::string("Mods del juego: ")+(modsJuego<0?"no están copiados":modsJuego?"sí":"no"),std::string("Adornos: ")+(recorte?"reducidos (más rápido)":"completos"),std::string("Dibujo a la mitad: ")+(rapido?"sí (velocidad normal)":"no"),std::string("Gancho: ")+(gancho?"L (saltar con X)":"panel trasero (saltar con L)")+(gancho!=ganchoIni?" *":""),"Volver al juego"};
             const char* A[OPC]={"Ver la lista de logros","Los dibujos que enseña el juego en sus ayudas",ganchoIni?"Izquierda: granada     Derecha: libre":"Izquierda: granada     Derecha: gancho","Cuadros por segundo, arriba a la izquierda","Los de la carpeta mods. Se aplica al volver a abrir el juego","Nieve, hojas y hierba cortada: la mitad o todas","Si no llega a 60, pinta 30 y el juego no va lento","Se aplica al cerrar y volver a abrir el juego","SELECT + START también cierra este menú"};
             for(int i=0;i<OPC;i++){ float y=108.f+i*37; if(i==cur) caja(112,y-4,736,33,0x2a3a30,255); letra(136,y,T[i],3,i==cur?ORO:CLARO,1,0); } letra(480,440,modsCambio&&cur==4?"Cierra y vuelve a abrir el juego para aplicarlo":A[cur],2,GRIS,1,1); letra(480,470,"Izq. / der.: cambiar    Cruz: elegir    Círculo: volver",2,GRIS,1,1); } }

@@ -22,3 +22,17 @@ for b in s['stats'].values():
     for a in (b.get('bits') or {}).values():
         q=a['display']; h=q.get('hidden',b'\0'); o.append('\t'.join([a['name'],txt(q['name']).strip(),txt(q['desc']).strip(),'1' if h in ('1',b'\1\0\0\0') else '0']))
 f=sys.argv[1] if len(sys.argv)>1 else 'work/logros_nombres.txt'; open(f,'w',encoding='utf-8',newline='\n').write('\n'.join(o)+'\n'); print(len(o),'logros ->',f)
+
+# Iconos: se bajan de los servidores de Steam (son arte del juego: van con los datos del jugador, no al repositorio).
+# Archivo: por logro, 64 bytes con el id, el icono en color 64x64 RGBA y el apagado.
+import io,urllib.request
+from PIL import Image
+def icono(n):
+    u='https://cdn.cloudflare.steamstatic.com/steamcommunity/public/images/apps/1772830/'+n
+    return Image.open(io.BytesIO(urllib.request.urlopen(u,timeout=30).read())).convert('RGBA').resize((64,64),Image.LANCZOS).tobytes()
+g=os.path.join(os.path.dirname(f) or '.','logros_iconos.bin'); n=0
+with open(g,'wb') as z:
+    for b in s['stats'].values():
+        for a in (b.get('bits') or {}).values():
+            q=a['display']; z.write(a['name'].encode()[:63].ljust(64,b'\0')+icono(q['icon'])+icono(q['icon_gray'])); n+=1
+print(n,'iconos ->',g)

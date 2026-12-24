@@ -13,7 +13,7 @@ GLX(X)
 #define glCreateShader p_glCreateShader
 #endif
 bool gSinVbo=false,gSinUni=false,gSinSimple=false,gMideGl=false,gSinHilo=false; double gTGl=0,gTFbo=0,gTLim=0; int gNGl=0,gNFbo=0,gNEng=0,gNLim=0;
-namespace gfx {
+namespace gfx{
 bool espia=false;
 Estado E; int gDib=0,gVert=0; float M[3][16]; static Estado pu; static bool puOk=false;
 struct Tex{ GLuint id=0; int w=0,h=0; int lin=-1,rep=-1; int64_t uso=0; size_t mem=0; };
@@ -104,7 +104,7 @@ static GLuint hazDxt(int w,int h,std::vector<uint8_t>& d){
 static int portada=0;
 // Copia lo que hay en la pantalla antes de presentarlo (fondo del menu MODS). OpenGL la guarda de abajo arriba: se dibuja con la v al reves.
 void paraCaptura(){ calla(); enlazaFbo(nullptr); }
-int copiaPantalla(){ static int t=0; if(!t){ std::vector<uint8_t> z(960*544*4,0); t=nueva(960,544,z.data()); } paraCaptura(); glActiveTexture(GL_TEXTURE0); glBindTexture(GL_TEXTURE_2D,din[t].id); glCopyTexSubImage2D(GL_TEXTURE_2D,0,0,0,0,0,960,544); return t; }
+int copiaPantalla(){ static int t=0; if(!t){ std::vector<uint8_t> z(PW*PH*4,0); t=nueva(PW,PH,z.data()); } paraCaptura(); glActiveTexture(GL_TEXTURE0); glBindTexture(GL_TEXTURE_2D,din[t].id); glCopyTexSubImage2D(GL_TEXTURE_2D,0,0,0,0,0,PW,PH); return t; }
 static void barra(float k,uint8_t r,uint8_t g,uint8_t b){ plat::Mando m; plat::cuadro(m); cuadroNuevo(); E=Estado(); shader(-1); limpiar(0x0a0d08,1); orto(0,0,960,544); const float Y=portada?512:260; if(portada){ V v[6]={{0,0,0,0,0,255,255,255,255},{960,0,0,1,0,255,255,255,255},{960,544,0,1,1,255,255,255,255},{0,0,0,0,0,255,255,255,255},{960,544,0,1,1,255,255,255,255},{0,544,0,0,1,255,255,255,255}}; tri(portada,v,6); } auto c=[](float x,float y,float w,float h,uint8_t r,uint8_t g,uint8_t b){ V v[6]={{x,y,0,0,0,r,g,b,255},{x+w,y,0,1,0,r,g,b,255},{x+w,y+h,0,1,1,r,g,b,255},{x,y,0,0,0,r,g,b,255},{x+w,y+h,0,1,1,r,g,b,255},{x,y+h,0,0,1,r,g,b,255}}; tri(-1,v,6); }; if(k>=0){ const float H=portada?6:16; c(238,Y,484,H+8,64,76,70); c(240,Y+2,480,H+4,8,13,10); if(k>0) c(242,Y+4,476*k,H,r,g,b); } presenta(); }
 void inicio(){ png_image g; memset(&g,0,sizeof g); g.version=PNG_IMAGE_VERSION; FILE* f=fopen(plat::recurso("sce_sys/pic0.png").c_str(),"rb"); if(!f) return; std::vector<uint8_t> d; fseek(f,0,SEEK_END); d.resize((size_t)ftell(f)); rewind(f); bool ok=fread(d.data(),1,d.size(),f)==d.size(); fclose(f);
     if(ok&&png_image_begin_read_from_memory(&g,d.data(),d.size())){ g.format=PNG_FORMAT_RGBA; std::vector<uint8_t> p(PNG_IMAGE_SIZE(g)); if(png_image_finish_read(&g,nullptr,p.data(),0,nullptr)) portada=nueva((int)g.width,(int)g.height,p.data()); png_image_free(&g); } if(portada) for(int i=0;i<3;i++) barra(-1,0,0,0); }
@@ -126,7 +126,7 @@ int nueva(int w,int h,const uint8_t* p){ static int sig=DIN; calla(); Tex t; t.i
 void borrar(int t){ auto i=din.find(t); if(i==din.end()) return; calla(); glDeleteTextures(1,&i->second.id); din.erase(i); }
 // Un framebuffer real por tamano (limite de la Vita: ~48 en toda la sesion); la textura se engancha al usarlo
 static std::map<std::pair<int,int>,std::pair<GLuint,GLuint>> fbo;
-static void enlazaFbo_(Sup* s){ if(!s){ glBindFramebuffer(GL_FRAMEBUFFER,0); glViewport(0,0,960,544); return; } auto& f=fbo[{s->t.w,s->t.h}]; if(!f.first) glGenFramebuffers(1,&f.first); glBindFramebuffer(GL_FRAMEBUFFER,f.first); if(f.second!=s->t.id){ glFramebufferTexture2D(GL_FRAMEBUFFER,GL_COLOR_ATTACHMENT0,GL_TEXTURE_2D,s->t.id,0); f.second=s->t.id; gNEng++; } glViewport(0,0,s->t.w,s->t.h); }
+static void enlazaFbo_(Sup* s){ if(!s){ glBindFramebuffer(GL_FRAMEBUFFER,0); glViewport(0,0,PW,PH); return; } auto& f=fbo[{s->t.w,s->t.h}]; if(!f.first) glGenFramebuffers(1,&f.first); glBindFramebuffer(GL_FRAMEBUFFER,f.first); if(f.second!=s->t.id){ glFramebufferTexture2D(GL_FRAMEBUFFER,GL_COLOR_ATTACHMENT0,GL_TEXTURE_2D,s->t.id,0); f.second=s->t.id; gNEng++; } glViewport(0,0,s->t.w,s->t.h); }
 static void enlazaFbo(Sup* s){ gNFbo++; bAct=-9; if(!gMideGl){ enlazaFbo_(s); return; } double t=plat::segundos(); enlazaFbo_(s); gTFbo+=plat::segundos()-t; }
 static void destinoReal(){ auto i=sup.find(act); enlazaFbo(act<0||i==sup.end()?nullptr:&i->second); }
 static void ponFbo(int a){ if(a==bAct) return; auto i=sup.find(a); enlazaFbo(a<0||i==sup.end()?nullptr:&i->second); bAct=a; }
@@ -180,7 +180,7 @@ static bool tinteBajo(const std::vector<V>& l,int tex){ if(!lutBajo||shAct<0||l.
     float x0=l[0].x,x1=x0,y0=l[0].y,y1=y0,u0=l[0].u,u1=u0,v0=l[0].v,v1=v0; for(auto& q:l){ x0=std::min(x0,q.x); x1=std::max(x1,q.x); y0=std::min(y0,q.y); y1=std::max(y1,q.y); u0=std::min(u0,q.u); u1=std::max(u1,q.u); v0=std::min(v0,q.v); v1=std::max(v1,q.v); }
     for(auto& q:l) if((q.x!=x0&&q.x!=x1)||(q.y!=y0&&q.y!=y1)||memcmp(&q.r,&l[0].r,4)) return false;
     const bool con=tex>=0; int w=4,h=4,W=0,H=0; if(con){ if(tex<SUP||tex-SUP==act||!tam(tex,W,H)) return false; const float a=(u1-u0)*W,b=(v1-v0)*H; w=(int)lroundf(a); h=(int)lroundf(b); if(w<1||h<1||fabsf(a-w)>0.01f||fabsf(b-h)>0.01f) return false; }
-    float t[16],m[16]; mul(M[2],M[0],t); mul(t,M[1],m); int DW=960,DH=544; if(act>=0&&!tam(SUP+act,DW,DH)) return false; if(m[1]!=0||m[4]!=0) return false; if(fabsf(m[0])*(x1-x0)/2*DW<1.5f*w||fabsf(m[5])*(y1-y0)/2*DH<1.5f*h) return false;
+    float t[16],m[16]; mul(M[2],M[0],t); mul(t,M[1],m); int DW=PW,DH=PH; if(act>=0&&!tam(SUP+act,DW,DH)) return false; if(m[1]!=0||m[4]!=0) return false; if(fabsf(m[0])*(x1-x0)/2*DW<1.5f*w||fabsf(m[5])*(y1-y0)/2*DH<1.5f*h) return false;
     if(cuentaPix) pix[std::string("tintebajo | ")+nomSh(shAct)+" | chica"]+=(double)w*h; const int id=1000000+w*4096+h; if(!supHay(id)) supCrear(w,h,id);
     std::vector<V> a=l,b=l; for(int i=0;i<6;i++){ const bool der=con?l[i].u!=u0:l[i].x!=x0,aba=con?l[i].v!=v0:l[i].y!=y0; a[i].x=der?(float)w:0; a[i].y=aba?(float)h:0; a[i].z=0; b[i].u=der?1.f:0.f; b[i].v=aba?1.f:0.f; b[i].r=b[i].g=b[i].b=b[i].a=255; }
     static const Fmt f=fmtV(); const Estado e0=E; const int sh0=shAct,act0=act; float M0[3][16]; memcpy(M0,M,sizeof M);

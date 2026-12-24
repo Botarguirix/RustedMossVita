@@ -7,7 +7,7 @@ El repositorio y el VPK contienen solo el motor: ni datos, ni código, ni arte, 
 
 ## Copiar los archivos (tal cual, sin convertir)
 De `Steam/steamapps/common/Mose/` a `ux0:data/rustedmoss/`: `data.win`, `options.ini`, `sdl2.txt`, `controllertypes.csv`, `controllerblacklist.csv` y las carpetas `languages`, `fonts`, `light_data`, `rooms` y `Fern_custom`. También los `snd_*.ogg` (sonido y música).
-Opcional: la carpeta `mods` (mods del propio juego) y `logros_nombres.txt`, que se crea con `python tools/logros_steam.py` y pone a los logros sus nombres oficiales.
+Opcional: la carpeta `mods` (mods del propio juego) y los logros oficiales: `python tools/logros_steam.py` crea `logros_nombres.txt` (nombres) y `logros_iconos.bin` (iconos, los baja de Steam; necesita Pillow).
 En la Vita: HENkaku/Ensō y `ur0:data/libshacccg.suprx`.
 
 ## Controles

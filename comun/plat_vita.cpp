@@ -32,8 +32,8 @@ bool iniciar(const char*){
     sceIoMkdir("ux0:data",0777); sceIoMkdir(CARPETA,0777); sceIoMkdir(CARPETA "/partidas",0777); sceIoMkdir(CARPETA "/cache",0777);
     SceIoStat st; if(sceIoGetstat("ur0:data/libshacccg.suprx",&st)<0 && sceIoGetstat("ur0:data/external/libshacccg.suprx",&st)<0) registro("[aviso] falta ur0:data/libshacccg.suprx\n");
     sceTouchSetSamplingState(SCE_TOUCH_PORT_FRONT,SCE_TOUCH_SAMPLING_STATE_START); sceTouchSetSamplingState(SCE_TOUCH_PORT_BACK,SCE_TOUCH_SAMPLING_STATE_START);
-    sceCtrlSetSamplingMode(SCE_CTRL_MODE_ANALOG_WIDE); vglSetupRenderTargetScenesNum(1,4); /* mas escenas por cuadro en superficies (Momodora: ~10 ms menos de espera) */ vglInitExtended(0,960,544,8*1024*1024,SCE_GXM_MULTISAMPLE_NONE); vglWaitVblankStart(GL_TRUE);
-    glViewport(0,0,960,544); glBase(); return true;
+    sceCtrlSetSamplingMode(SCE_CTRL_MODE_ANALOG_WIDE); vglSetupRenderTargetScenesNum(1,4); /* mas escenas por cuadro en superficies (Momodora: ~10 ms menos de espera) */ vglInitExtended(0,PW,PH,8*1024*1024,SCE_GXM_MULTISAMPLE_NONE); vglWaitVblankStart(GL_TRUE);
+    glViewport(0,0,PW,PH); glBase(); return true;
 }
 bool cuadro(Mando& m){
     SceCtrlData c{}; sceCtrlPeekBufferPositive(0,&c,1); uint32_t b=0;
@@ -73,5 +73,5 @@ std::string recurso(const char* n){ return std::string("app0:")+n; }
 std::string guardado(const char* n){ return std::string(CARPETA "/")+n; }
 std::string partida(const char* n){ return guardado((std::string("partidas/")+n).c_str()); }
 void carpeta(const std::string& r){ for(size_t i=1;i<=r.size();i++) if(i==r.size()||r[i]=='/'||r[i]=='\\') if(r[i-1]!=':'&&r[i-1]!='/') sceIoMkdir(r.substr(0,i).c_str(),0777); }
-bool captura(const char* r){ static std::vector<uint8_t> o(960*544*3+54); presentar(); for(int i=0;i<4;i++) sceDisplayWaitVblankStart(); SceDisplayFrameBuf fb{}; fb.size=sizeof fb; if(sceDisplayGetFrameBuf(&fb,SCE_DISPLAY_SETBUF_NEXTFRAME)<0||!fb.base) return false; uint8_t c[54]={'B','M'}; auto u=[&](int i,uint32_t v){ memcpy(c+i,&v,4); }; u(2,(uint32_t)o.size()); u(10,54); u(14,40); u(18,960); u(22,544); c[26]=1; c[28]=24; memcpy(o.data(),c,54); for(int y=0;y<544;y++) for(int x=0;x<960;x++){ const uint8_t* q=(const uint8_t*)fb.base+((size_t)(543-y)*fb.pitch+x)*4; uint8_t* z=&o[54+((size_t)y*960+x)*3]; z[0]=q[2]; z[1]=q[1]; z[2]=q[0]; } SceUID h=sceIoOpen(guardado(r).c_str(),SCE_O_WRONLY|SCE_O_CREAT|SCE_O_TRUNC,0666); if(h<0) return false; sceIoWrite(h,o.data(),o.size()); sceIoClose(h); return true; }
+bool captura(const char* r){ static std::vector<uint8_t> o(PW*PH*3+54); presentar(); for(int i=0;i<4;i++) sceDisplayWaitVblankStart(); SceDisplayFrameBuf fb{}; fb.size=sizeof fb; if(sceDisplayGetFrameBuf(&fb,SCE_DISPLAY_SETBUF_NEXTFRAME)<0||!fb.base) return false; uint8_t c[54]={'B','M'}; auto u=[&](int i,uint32_t v){ memcpy(c+i,&v,4); }; u(2,(uint32_t)o.size()); u(10,54); u(14,40); u(18,PW); u(22,PH); c[26]=1; c[28]=24; memcpy(o.data(),c,54); for(int y=0;y<PH;y++) for(int x=0;x<PW;x++){ const uint8_t* q=(const uint8_t*)fb.base+((size_t)(PH-1-y)*fb.pitch+x)*4; uint8_t* z=&o[54+((size_t)y*PW+x)*3]; z[0]=q[2]; z[1]=q[1]; z[2]=q[0]; } SceUID h=sceIoOpen(guardado(r).c_str(),SCE_O_WRONLY|SCE_O_CREAT|SCE_O_TRUNC,0666); if(h<0) return false; sceIoWrite(h,o.data(),o.size()); sceIoClose(h); return true; }
 }
