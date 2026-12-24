@@ -9,6 +9,7 @@ enum { DIN=1000, SUP=100000 };
 extern std::string quita,quien; extern bool cuentaPix; /* medir: --quita a,b apaga efectos u objetos; --pix N cuenta pixeles desde el paso N */
 bool quitado(const std::string& n); void informePix(int cuadros);
 extern std::string medio; void mitadSup(int sup); // --medio: superficies del fondo a media resolucion
+extern bool sinBorde; // sin el borde (--borde si lo pone) del vacio de las catacumbas (4 pasadas menos)
 extern bool recFondo,vacioUno; void recorta(int sup,int x,int y,int w,int h); /* dos abaratamientos sin cambio de imagen: se apagan con --sin fondo,vacio */
 extern bool lutBajo; /* tinte de color a la resolucion del juego */
 struct V{ float x,y,z,u,v; uint8_t r,g,b,a; };
