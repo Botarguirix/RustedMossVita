@@ -12,6 +12,8 @@ Pasos, en orden:
   prueba:RUTA        sube un guion (opciones del motor, una por linea) para la proxima vez que se abra; sinprueba lo aparta
   cap:NOMBRE         foto en work/fotos/NOMBRE.jpg
   log:NOMBRE         baja el registro a work/fotos/NOMBRE.txt (tambien con el juego abierto)
+  baja:NOMBRE        descarga un archivo de la carpeta del juego (p. ej. imagenes de --captura)
+  pantalla           enciende la pantalla (sin ella no hay capturas)
   partida            copia de las partidas de la consola en work/partidas_vita/<hora>/
 """
 import json,os,re,subprocess,sys,tempfile,time,zipfile
@@ -63,6 +65,9 @@ def paso(s):
         bien=esta(r) and tam(D,'prueba.txt')==os.path.getsize(RAIZ+'/'+s[7:]); return dice(s,bien,'' if bien else falla(r))
     if s=='sinprueba': r=va('fs','move','--yes',D+'/prueba.txt',f"{D}/p-{time.strftime('%m%d-%H%M%S')}.txt"); return dice(s,esta(r),'' if esta(r) else falla(r))
     if s=='cierra': r=va('app','close',T); return dice('cerrar',esta(r) or r.get('status')=='accepted')
+    if s.startswith('baja:'):  # archivo de la carpeta del juego a work/fotos
+        r=va('fs','download',D+'/'+s[5:],f'{FOTOS}/{s[5:]}','--live'); return dice(s,esta(r),'' if esta(r) else falla(r))
+    if s=='pantalla': r=va('screen','on'); b=esta(r) or r.get('status')=='accepted'; return dice(s,b,'' if b else falla(r))
     if s.startswith('hasta:'):
         f=tempfile.mktemp(); x=re.compile(s[6:]); fin=time.time()+90
         while time.time()<fin:

@@ -29,7 +29,9 @@ struct Prog{ int estado=0; GLuint id=0; GLint mat=-1,luz=-1,nv=-1,np=-1,ncol=-1,
 struct Fmt{ int nc=0,paso=0; Campo c[5]; }; struct Foto{ Estado E; float M[3][16]; int sh,et[8],rec[4]; }; enum{ O_DIBUJA,O_LIMPIA,O_UNI };
 struct Orden{ int op=0,foto=0,act=-1,tex=-1,n=0,prim=4; unsigned vbo=0; float ref=0; bool masc[4]={}; size_t des=0; Fmt fmt; }; struct Lista{ std::vector<Orden> o; std::vector<Foto> f; std::vector<uint8_t> d; };
 static Lista listas[2],*lis=&listas[0],*otra=&listas[1]; static plat::Senal hay,libre; static bool ocupado=false,listoHilo=false; static int bAct=-9; static int64_t bCuadro=0;
-static void esperaHilo(){ if(ocupado){ libre.espera(); ocupado=false; } }
+bool sinFuera=true;
+double gTEspera=0,gTOrden=0,gTMostrar=0;
+static void esperaHilo(){ if(ocupado){ const double t=plat::segundos(); libre.espera(); gTEspera+=plat::segundos()-t; ocupado=false; } }
 static Orden& nuevaOrden(int op){ lis->o.emplace_back(); lis->o.back().op=op; return lis->o.back(); }
 static void mete(Orden& o,const void* p,size_t n){ auto& d=lis->d; o.des=d.size(); d.resize(o.des+((n+15)&~(size_t)15)); memcpy(d.data()+o.des,p,n); }
 static void enlazaFbo(Sup* s); void calla();
@@ -204,7 +206,7 @@ static bool vacio(const std::vector<V>& l,int tex){ if(!vacioUno||shAct<0||l.siz
 void vaciar(){ if(lote.empty()) return; std::vector<V> l; l.swap(lote); static const Fmt f=fmtV(); /* el lote se dibuja con el shader y los ajustes de cuando empezo */ const Estado e1=E; const int s1=shAct; E=loteE; shAct=loteSh; if(espia) registro("[dib] sup %d sh %d tex %d n %d (%.0f,%.0f)-(%.0f,%.0f) col %02x%02x%02x%02x mez %d %d,%d niebla %d\n",act,shAct,loteT,(int)l.size(),l[0].x,l[0].y,l[2].x,l[2].y,l[0].r,l[0].g,l[0].b,l[0].a,E.mezcla,E.s,E.d,E.niebla); gVert+=(int)l.size(); quitaBorde(l); if(!l.empty()&&!tinteBajo(l,loteT)&&!vacio(l,loteT)){ Orden& o=dibuja(loteT); o.fmt=f; o.n=(int)l.size(); o.prim=4; mete(o,l.data(),l.size()*sizeof(V)); } l.clear(); if(lote.empty()) lote.swap(l); E=e1; shAct=s1; }
 // Espera al otro nucleo y termina aqui lo pendiente: despues se puede hablar con la grafica directamente
 void calla(){ vaciar(); esperaHilo(); ejecuta(*lis); bAct=-9; }
-static void trabaja(){ while(true){ hay.espera(); ejecuta(*otra); ponFbo(-1); plat::presentar(); libre.da(); } }
+static void trabaja(){ while(true){ hay.espera(); const double a=plat::segundos(); ejecuta(*otra); ponFbo(-1); const double b=plat::segundos(); plat::presentar(); gTOrden+=b-a; gTMostrar+=plat::segundos()-b; libre.da(); } }
 void presenta(){ vaciar(); esperaHilo(); std::swap(lis,otra); bCuadro++;
 #ifdef __vita__
     if(!gSinHilo&&listoHilo){ static bool ya=false; if(!ya){ ya=true; plat::hilo(trabaja,2,0x80000); } ocupado=true; hay.da(); return; }

@@ -11,6 +11,8 @@ bool quitado(const std::string& n); void informePix(int cuadros);
 extern std::string medio; void mitadSup(int sup); // --medio: superficies del fondo a media resolucion
 extern bool sinBorde; // sin el borde (--borde si lo pone) del vacio de las catacumbas (4 pasadas menos)
 extern bool recFondo,vacioUno; void recorta(int sup,int x,int y,int w,int h); /* dos abaratamientos sin cambio de imagen: se apagan con --sin fondo,vacio */
+extern double gTEspera,gTOrden,gTMostrar; /* reparto: espera del juego, envio de ordenes y entrega de la imagen */
+extern bool sinFuera; /* no llamar al dibujo de hierba, arboles y trampillas fuera de camara; --sin fuera */
 extern bool lutBajo; /* tinte de color a la resolucion del juego */
 struct V{ float x,y,z,u,v; uint8_t r,g,b,a; };
 struct Estado{ bool mezcla=true,test=false,niebla=false,zt=false,zw=false; int cull=0; int s=5,d=6,sa=5,da=6; bool masc[4]={true,true,true,true}; float ref=0; uint32_t colN=0; bool lin[8]={},rep[8]={}; };
