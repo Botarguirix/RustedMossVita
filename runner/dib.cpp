@@ -61,7 +61,7 @@ extern double pfTramo[2][8]; double relojUs(); void perfilPaso();
 #define TRAMO(i)
 #endif
 /* la superficie de nubes mide lo que la sala y se repinta entera cada cuadro; solo se lee lo que ve la camara */
-static void recortaFondo(Inst* i){ Obj* z=(Obj*)i; auto q=z->v.find(R.id("cloud_surface")); if(q==z->v.end()) return; Inst* c=nullptr; for(auto& x:R.insts){ auto* k=(Inst*)x.b; if(k->viva&&R.D.obj[k->o].n=="ocamera"){ c=k; break; } } if(!c) return; Obj* o=(Obj*)c; auto x=o->v.find(R.id("xpos")),y=o->v.find(R.id("ypos")); if(x==o->v.end()||y==o->v.end()) return; gfx::recorta((int)q->second.num(),(int)x->second.num()-64,(int)y->second.num()-64,448+128,254+128); }
+static void recortaFondo(Inst* i){ Obj* z=(Obj*)i; auto q=z->v.find(R.id("cloud_surface")); if(q==z->v.end()) return; if(!gfx::medio.empty()) for(const char* n:{"cloud_surface","paint_surface","grass_surface","background_surface","background_surface_output","app_surf_copy"}) if((","+gfx::medio+",").find(std::string(",")+n+",")!=std::string::npos){ auto m=z->v.find(R.id(n)); if(m!=z->v.end()) gfx::mitadSup((int)m->second.num()); } Inst* c=nullptr; for(auto& x:R.insts){ auto* k=(Inst*)x.b; if(k->viva&&R.D.obj[k->o].n=="ocamera"){ c=k; break; } } if(!c) return; Obj* o=(Obj*)c; auto x=o->v.find(R.id("xpos")),y=o->v.find(R.id("ypos")); if(x==o->v.end()||y==o->v.end()) return; gfx::recorta((int)q->second.num(),(int)x->second.num()-64,(int)y->second.num()-64,448+128,254+128); }
 void presentaJuego(){
 #ifdef PERFIL
     double tr_=relojUs(); perfilPaso();
