@@ -14,7 +14,7 @@ En la Vita: HENkaku/Ensō y `ur0:data/libshacccg.suprx`.
 Los del juego con mando: X salta, L lanza el gancho, R dispara, panel trasero izquierdo = granada, SELECT = mapa, START = pausa. Se cambian en «Vincular teclas»; en MODS se vuelve al reparto original (L salta, panel trasero derecho = gancho).
 **SELECT + START** abre el menú MODS: logros, iconos de botones, zonas táctiles de los gatillos, FPS, adornos, dibujo a la mitad, vacío de las catacumbas y mods del juego.
 
-**Logros** está en el menú principal y en la pausa del juego.
+**Logros** y **MODS** están en el menú principal y en la pausa del juego.
 
 ## Compilar
 - PC (MSYS2 UCRT64, SDL2, bzip2): `cmake -S . -B build/pc -G Ninja && ninja -C build/pc`
