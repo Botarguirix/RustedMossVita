@@ -96,11 +96,22 @@ def paso(s):
     with tempfile.NamedTemporaryFile('w',suffix='.json') as f:
         json.dump({'duration_us':u+20000,'events':[{'at_us':0,'buttons':m[1].split('+')},{'at_us':u,'buttons':[]}]},f); f.flush(); r=va('input','submit',f.name)
     return dice(s,esta(r),'' if esta(r) else falla(r))
+def reservada():  # las consolas se comparten: sin reserva de este proyecto no se manda ninguna orden
+    base=os.path.dirname(RAIZ)+'/_VitaComun/reservas_local'
+    if not os.path.isdir(base): return True
+    try: n=json.load(open(ENV['VITA_AGENT_CONFIG_DIR']+'/config.json'))['vita_ip'].split('.')[-1]
+    except (OSError,KeyError,ValueError): return dice('reserva',False,'no pude leer la configuracion de la consola')
+    try: q=open(f'{base}/{n}/dueno',encoding='utf-8',errors='replace').read().strip()
+    except OSError: q=''
+    if q.split('|')[0].strip()=='RustedMossVita': return True
+    return dice('reserva',False,f'.{n} '+(f'es de {q}' if q else 'esta sin reservar: tomala antes con vita_reserva.sh'))
 def libre():
-    r=(va('system','snapshot').get('result') or {}); q=json.dumps(r.get('foreground') or (r.get('snapshot') or {}).get('foreground') or {}); m=re.search(r'"title_id": "(\w+)"',q)
+    z=va('system','snapshot')
+    if not esta(z) and not os.environ.get('FORZAR'): return dice('consola',False,'no contesta que hay abierto; '+falla(z))
+    r=(z.get('result') or {}); q=json.dumps(r.get('foreground') or (r.get('snapshot') or {}).get('foreground') or {}); m=re.search(r'"title_id": "(\w+)"',q)
     if m and m[1]!=T and not os.environ.get('FORZAR'): return dice('consola',False,f'esta abierta {m[1]}: puede haber alguien usandola (FORZAR=1 para seguir)')
     return True
 if len(sys.argv)<2: print(__doc__); sys.exit(2)
-if {'instala','abre','paquete'}&set(sys.argv[1:]) and not libre(): sys.exit(1)
+if not reservada() or ({'instala','abre','paquete'}&set(sys.argv[1:]) and not libre()): sys.exit(1)
 for s in sys.argv[1:]:
-    if not paso(s): sys.exit(1)
+    if not reservada() or not paso(s): sys.exit(1)
