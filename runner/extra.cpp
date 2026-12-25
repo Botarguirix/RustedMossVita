@@ -61,7 +61,7 @@ bool paso(Mando& m,double ms){ static double rep=0; msM+=(std::min(ms,200.)-msM)
 
 bool sinVacio(int o){ static int cual=-2; if(cual==-2){ cual=-1; for(size_t i=0;i<R.D.obj.size();i++) if(R.D.obj[i].n=="ovoid_render") cual=(int)i; } return !vacioSi&&o==cual; }
 // Particulas que solo se mueven y se ven: con el recorte se quita una de cada dos
-bool sobra(int o){ static std::vector<signed char> es; static unsigned n=0; if(!recorte||o<0) return false; if(es.empty()){ es.assign(R.D.obj.size(),0); for(size_t i=0;i<es.size();i++){ auto& x=R.D.obj[i].n; es[i]=x=="oparticle"||x=="ograss_particle"; } } return o<(int)es.size()&&es[o]&&(++n&1); }
+bool sobra(int o){ static std::vector<signed char> es; static unsigned n=0; if(!recorte||o<0) return false; if(es.empty()){ es.assign(R.D.obj.size(),0); for(size_t i=0;i<es.size();i++){ auto& x=R.D.obj[i].n; es[i]=x=="oparticle"||x=="ograss_particle"||x=="ophy_dot"||x=="orain_drop"; } } return o<(int)es.size()&&es[o]&&(++n&1); }
 
 static void caja(float x,float y,float w,float h,uint32_t c,int al){ uint8_t r=c&255,g=c>>8&255,b=c>>16&255,a=(uint8_t)al; gfx::V v[6]={{x,y,0,0,0,r,g,b,a},{x+w,y,0,1,0,r,g,b,a},{x+w,y+h,0,1,1,r,g,b,a},{x,y,0,0,0,r,g,b,a},{x+w,y+h,0,1,1,r,g,b,a},{x,y+h,0,0,1,r,g,b,a}}; gfx::tri(-1,v,6); }
 static void marco(float x,float y,float w,float h){ caja(x,y,w,h,0x5f6b52,255); caja(x+3,y+3,w-6,h-6,0x100d0a,245); }
