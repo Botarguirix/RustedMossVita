@@ -6,7 +6,7 @@
 #include <algorithm>
 #include <cstdlib>
 extern bool gSalto;
-using namespace plat; void presentaJuego(); void presentaQuieto(bool primera); void ponMando(const Mando&); void pasoTemporizadores();
+extern bool gSinQuieto; using namespace plat; void presentaJuego(); void presentaQuieto(bool primera); void ponMando(const Mando&); void pasoTemporizadores();
 // Guion de pruebas: "60=CRUZ,90=ABA:20" pulsa el boton en ese paso (y lo mantiene N pasos)
 void sonidoFuera(); void perfil(bool);
 // Vigia (solo Vita): si el juego deja de avanzar, anota en que codigo esta para poder arreglarlo
@@ -36,7 +36,7 @@ std::vector<std::string> ar;
 #else
     if(n<2){ puts("uso: musgo data.win [--pasos N] [--sala N] [--captura f.bmp]"); return 2; } ruta=v[1]; for(int i=2;i<n;i++) ar.push_back(v[i]);
 #endif
-    for(size_t i=0;i+1<ar.size();i+=2){ std::string o=ar[i]; const char* w=ar[i+1].c_str(); if(o=="--pasos") pasos=atoi(w); if(o=="--sala") sala=atoi(w); if(o=="--captura") cap=w; if(o=="--cada") cada=atoi(w); if(o=="--espia") espia=atoi(w); if(o=="--mando") guion=w; if(o=="--mira") mira=w; if(o=="--llama") llama=w; if(o=="--recorrido") sscanf(w,"%d,%d",&rec.ini,&rec.n); if(o=="--desde") rec.i=atoi(w); if(o=="--salas") for(const char* q=w;*q;){ rec.lista.push_back(atoi(q)); while(*q&&*q!=',') q++; if(*q) q++; } if(o=="--pon") rec.pon=atoi(w); if(o=="--mide") gMideGl=atoi(w)!=0; if(o=="--lutbajo") gfx::lutBajo=atoi(w)!=0; if(o=="--quita") gfx::quita=w; if(o=="--medio") gfx::medio=w; if(o=="--borde") gfx::sinBorde=std::string(w)!="si"; if(o=="--pix") pixDesde=atoi(w); if(o=="--ventana") ventana=atoi(w); if(o=="--sin"){ std::string q=w; gSinVbo=q.find("vbo")!=std::string::npos; gSinHilo=q.find("hilo")!=std::string::npos; gSinUni=q.find("uni")!=std::string::npos; gSinSimple=q.find("simple")!=std::string::npos; if(q.find("fondo")!=std::string::npos) gfx::recFondo=false; if(q.find("fuera")!=std::string::npos) gfx::sinFuera=false; if(q.find("vacio")!=std::string::npos) gfx::vacioUno=false; if(q.find("unvacio")!=std::string::npos) gfx::vacioUno=true; } if(o=="--gira") sscanf(w,"%d,%d,%d,%d",&gp,&g0,&g1,&gn); }
+    for(size_t i=0;i+1<ar.size();i+=2){ std::string o=ar[i]; const char* w=ar[i+1].c_str(); if(o=="--pasos") pasos=atoi(w); if(o=="--sala") sala=atoi(w); if(o=="--captura") cap=w; if(o=="--cada") cada=atoi(w); if(o=="--espia") espia=atoi(w); if(o=="--mando") guion=w; if(o=="--mira") mira=w; if(o=="--llama") llama=w; if(o=="--recorrido") sscanf(w,"%d,%d",&rec.ini,&rec.n); if(o=="--desde") rec.i=atoi(w); if(o=="--salas") for(const char* q=w;*q;){ rec.lista.push_back(atoi(q)); while(*q&&*q!=',') q++; if(*q) q++; } if(o=="--pon") rec.pon=atoi(w); if(o=="--mide") gMideGl=atoi(w)!=0; if(o=="--lutbajo") gfx::lutBajo=atoi(w)!=0; if(o=="--quita") gfx::quita=w; if(o=="--medio") gfx::medio=w; if(o=="--borde") gfx::sinBorde=std::string(w)!="si"; if(o=="--pix") pixDesde=atoi(w); if(o=="--ventana") ventana=atoi(w); if(o=="--sin"){ std::string q=w; gSinVbo=q.find("vbo")!=std::string::npos; gSinHilo=q.find("hilo")!=std::string::npos; if(q.find("quieto")!=std::string::npos) gSinQuieto=true; gSinUni=q.find("uni")!=std::string::npos; gSinSimple=q.find("simple")!=std::string::npos; if(q.find("fondo")!=std::string::npos) gfx::recFondo=false; if(q.find("fuera")!=std::string::npos) gfx::sinFuera=false; if(q.find("vacio")!=std::string::npos) gfx::vacioUno=false; if(q.find("unvacio")!=std::string::npos) gfx::vacioUno=true; } if(o=="--gira") sscanf(w,"%d,%d,%d,%d",&gp,&g0,&g1,&gn); }
 #ifndef __vita__
     if(pasos) sinEspera();
 #endif

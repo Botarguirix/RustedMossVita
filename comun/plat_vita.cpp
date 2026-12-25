@@ -75,3 +75,9 @@ std::string partida(const char* n){ return guardado((std::string("partidas/")+n)
 void carpeta(const std::string& r){ for(size_t i=1;i<=r.size();i++) if(i==r.size()||r[i]=='/'||r[i]=='\\') if(r[i-1]!=':'&&r[i-1]!='/') sceIoMkdir(r.substr(0,i).c_str(),0777); }
 bool captura(const char* r){ static std::vector<uint8_t> o(PW*PH*3+54); presentar(); for(int i=0;i<4;i++) sceDisplayWaitVblankStart(); SceDisplayFrameBuf fb{}; fb.size=sizeof fb; if(sceDisplayGetFrameBuf(&fb,SCE_DISPLAY_SETBUF_NEXTFRAME)<0||!fb.base) return false; uint8_t c[54]={'B','M'}; auto u=[&](int i,uint32_t v){ memcpy(c+i,&v,4); }; u(2,(uint32_t)o.size()); u(10,54); u(14,40); u(18,PW); u(22,PH); c[26]=1; c[28]=24; memcpy(o.data(),c,54); for(int y=0;y<PH;y++) for(int x=0;x<PW;x++){ const uint8_t* q=(const uint8_t*)fb.base+((size_t)(PH-1-y)*fb.pitch+x)*4; uint8_t* z=&o[54+((size_t)y*PW+x)*3]; z[0]=q[2]; z[1]=q[1]; z[2]=q[0]; } SceUID h=sceIoOpen(guardado(r).c_str(),SCE_O_WRONLY|SCE_O_CREAT|SCE_O_TRUNC,0666); if(h<0) return false; sceIoWrite(h,o.data(),o.size()); sceIoClose(h); return true; }
 }
+// Abrir archivos desde dos hilos (sonido y juego): el candado de newlib para repartir los FILE esta vacio en este SDK y
+// podian recibir el mismo. Se enlaza con --wrap=__sfp y el candado se pone aqui. Visto en otro port (VitaComun, RENDIMIENTO_60FPS).
+static SceKernelLwMutexWork candF; static bool hayCandF=false;
+__attribute__((constructor(101),used)) static void poneCandF(){ hayCandF=sceKernelCreateLwMutex(&candF,"rm_file",2,0,nullptr)>=0; }
+extern "C" void* __real___sfp(void*);
+extern "C" __attribute__((used)) void* __wrap___sfp(void* r){ if(!hayCandF) return __real___sfp(r); sceKernelLockLwMutex(&candF,1,nullptr); void* f=__real___sfp(r); sceKernelUnlockLwMutex(&candF,1); return f; }

@@ -5,7 +5,7 @@
 #include <map>
 #include <set>
 using namespace plat;
-void letra(double x,double y,const std::string& s,double esc,uint32_t col,double alfa,int hal); double letraAncho(const std::string& s,double esc);
+void letra(double x,double y,const std::string& s,double esc,uint32_t col,double alfa,int hal); double letraAncho(const std::string& s,double esc); void dibujoJuego(const char* n,int cuadro,double x,double y,double esc,uint32_t c,double al);
 std::string leeJuego(const std::string& n,bool& ok); bool escribeJuego(const std::string& n,const std::string& t);
 namespace extra {
 // id y descripcion propia de reserva. Con tools/logros_steam.py se usan los textos oficiales de la copia del jugador (logros_nombres.txt).
@@ -64,21 +64,27 @@ bool sinVacio(int o){ static int cual=-2; if(cual==-2){ cual=-1; for(size_t i=0;
 bool sobra(int o){ static std::vector<signed char> es; static unsigned n=0; if(!recorte||o<0) return false; if(es.empty()){ es.assign(R.D.obj.size(),0); for(size_t i=0;i<es.size();i++){ auto& x=R.D.obj[i].n; es[i]=x=="oparticle"||x=="ograss_particle"||x=="ophy_dot"||x=="orain_drop"; } } return o<(int)es.size()&&es[o]&&(++n&1); }
 
 static void caja(float x,float y,float w,float h,uint32_t c,int al){ uint8_t r=c&255,g=c>>8&255,b=c>>16&255,a=(uint8_t)al; gfx::V v[6]={{x,y,0,0,0,r,g,b,a},{x+w,y,0,1,0,r,g,b,a},{x+w,y+h,0,1,1,r,g,b,a},{x,y,0,0,0,r,g,b,a},{x+w,y+h,0,1,1,r,g,b,a},{x,y+h,0,0,1,r,g,b,a}}; gfx::tri(-1,v,6); }
-static void marco(float x,float y,float w,float h){ caja(x,y,w,h,0x5f6b52,255); caja(x+3,y+3,w-6,h-6,0x100d0a,245); }
-static const uint32_t ORO=0x40a0ff,CLARO=0xe0f0f0,GRIS=0x808a88;   // color en BGR, como GameMaker
+static void marco(float x,float y,float w,float h){ caja(x,y,w,h,0x4a5158,255); caja(x+3,y+3,w-6,h-6,0x080a08,245); }
+static const uint32_t ORO=0x40a0ff,CLARO=0xe0f0f0,GRIS=0x808a88,MARRON=0x4a5158;   // color en BGR, como GameMaker
 static void copa(float x,float y,float t){ float u=t/46; uint32_t c=0x20b8f0; caja(x,y,t,t,0x1a2226,255); caja(x+13*u,y+8*u,20*u,16*u,c,255); caja(x+8*u,y+10*u,5*u,8*u,c,255); caja(x+33*u,y+10*u,5*u,8*u,c,255); caja(x+20*u,y+24*u,6*u,8*u,c,255); caja(x+14*u,y+32*u,18*u,5*u,c,255); }
 void dibuja(){ if(!abierto&&avisos.empty()&&!verFps) return; using namespace gfx; vaciar(); shader(-1); tocado(); E=Estado(); tocado(); float id[16]={1,0,0,0,0,1,0,0,0,0,1,0,0,0,0,1}; matriz(2,id); orto(0,0,960,544);
     if(verFps){ char b[40]; snprintf(b,40,"%.0f FPS",msM>0?1000/msM:0); caja(4,4,(float)letraAncho(b,2)+16,30,0,170); letra(12,6,b,2,CLARO,1,0); }
     if(!avisos.empty()){ float w=std::max(460.f,(float)letraAncho(avisos[0],3)+108),x=(960-w)/2,y=12; if(avisoT<.3) y-=(float)(.3-avisoT)*340; if(avisoT>3.7) y-=(float)(avisoT-3.7)*340; marco(x,y,w,84); if(idsAviso.empty()||!icono(idsAviso[0],true,x+14,y+14,56)) copa(x+14,y+14,56); letra(x+84,y+8,"¡Logro desbloqueado!",2,ORO,1,0); letra(x+84,y+38,avisos[0],3,CLARO,1,0); }
-    if(abierto){ caja(0,0,960,544,0,150); marco(90,40,780,464); char b[120]; int N=(int)L.size(),g=0; for(auto& l:L) g+=ganados.count(l.id)>0;
-        if(lista){ snprintf(b,120,"Logros: %d de %d",g,N); letra(480,54,b,3,ORO,1,1); for(int i=0;i<7&&arriba+i<N;i++){ auto& l=L[arriba+i]; bool si=ganados.count(l.id)>0; float y=104.f+i*52; if(!icono(l.id,si,110,y-6,48)){ caja(118,y+4,20,20,si?ORO:0x404844,255); if(!si) caja(121,y+7,14,14,0x100d0a,255); } letra(170,y-4,l.oculto&&!si?"Logro oculto":l.nom,2.5,si?CLARO:GRIS,1,0); std::string d=l.oculto&&!si?"Sigue jugando para descubrirlo":l.des; if(letraAncho(d,2)<=680) letra(170,y+22,d,2,GRIS,1,0); else{ size_t c=d.rfind(' ',d.size()/2+6); if(c==std::string::npos) c=d.size()/2; letra(170,y+20,d.substr(0,c),1.5,GRIS,1,0); letra(170,y+34,d.substr(c+1),1.5,GRIS,1,0); } } caja(848,104,6,364,0x303632,255); caja(848,104+364.f*arriba/N,6,364.f*7/N,ORO,255); letra(480,472,"Arriba / abajo: mover     Círculo: volver",2,GRIS,1,1); }
-        else{ static const char* P[]={"apagado","solo arriba","entero","pantalla de delante"}; letra(480,54,"MODS",4,ORO,1,1); snprintf(b,120,"Logros: %d de %d",g,N); std::string T[OPC]={b,std::string("Iconos de botones: ")+(iconos?"Xbox":"PS Vita"),std::string("Gatillos táctiles: ")+P[panel],std::string("Mostrar FPS: ")+(verFps?"sí":"no"),std::string("Mods del juego: ")+(modsJuego<0?"no están copiados":modsJuego?"sí":"no"),std::string("Adornos: ")+(recorte?"reducidos (más rápido)":"completos"),std::string("Dibujo a la mitad: ")+(rapido?"sí (velocidad normal)":"no"),std::string("Gancho: ")+(gancho?"L (saltar con X)":"panel trasero (saltar con L)")+(gancho!=ganchoIni?" *":""),std::string("Vacío de catacumbas: ")+(vacioSi?"sí":"no (más rápido)"),"Volver al juego"};
-            const char* A[OPC]={"Ver la lista de logros","Los dibujos que enseña el juego en sus ayudas",ganchoIni?"Izquierda: granada     Derecha: libre":"Izquierda: granada     Derecha: gancho","Cuadros por segundo, arriba a la izquierda","Los de la carpeta mods. Se aplica al volver a abrir el juego","Nieve, hojas y hierba cortada: la mitad o todas","Si no llega a 60, pinta 30 y el juego no va lento","Se aplica al cerrar y volver a abrir el juego","Apagado: catacumbas a 60, sin su fondo animado","SELECT + START también cierra este menú"};
-            for(int i=0;i<OPC;i++){ float y=100.f+i*33; if(i==cur) caja(112,y+1,736,31,0x2a3a30,255); letra(136,y,T[i],3,i==cur?ORO:CLARO,1,0); } letra(480,440,modsCambio&&cur==4?"Cierra y vuelve a abrir el juego para aplicarlo":A[cur],2,GRIS,1,1); letra(480,470,"Izq. / der.: cambiar    Cruz: elegir    Círculo: volver",2,GRIS,1,1); } }
+    if(abierto){ caja(0,0,960,544,0x080a08,242); char b[120]; int N=(int)L.size(),g=0; for(auto& l:L) g+=ganados.count(l.id)>0;
+        auto cabeza=[&](const char* t,const std::string& der){ letra(78,10,t,4,ORO,1,0); letra(886,24,der,2.5,GRIS,1,2); caja(78,64,808,3,MARRON,255); };
+        if(lista){ snprintf(b,120,"%d de %d",g,N); cabeza("Logros",b); for(int i=0;i<7&&arriba+i<N;i++){ auto& l=L[arriba+i]; bool si=ganados.count(l.id)>0; float y=80.f+i*58; if(!icono(l.id,si,78,y,50)){ caja(78,y,50,50,MARRON,255); copa(80,y+2,46); if(!si) caja(78,y,50,50,0x080a08,170); }
+                letra(146,y-5,l.oculto&&!si?"Logro oculto":l.nom,3,si?ORO:CLARO,1,0); std::string d=l.oculto&&!si?"Sigue jugando para descubrirlo":l.des; double e=std::min(2.,720/std::max(1.,letraAncho(d,1))); letra(146,y+33,d,e,GRIS,1,0); }
+            caja(900,80,6,398,MARRON,255); caja(900,80+398.f*arriba/N,6,398.f*7/N,ORO,255); letra(480,500,"Arriba / abajo: mover     Círculo: volver",2,GRIS,1,1); }
+        else{ static const char* P[]={"apagado","solo arriba","entero","pantalla de delante"}; snprintf(b,120,"%d de %d",g,N); cabeza("MODS","Rusted Moss Vita");
+            const char* T[OPC]={"Logros","Iconos de botones","Gatillos táctiles","Mostrar FPS","Mods del juego","Adornos","Dibujo a la mitad","Gancho","Vacío de catacumbas","Volver al juego"}; static const int IC[OPC]={5,3,3,1,1,1,1,2,1,0};
+            std::string W[OPC]={b,iconos?"Xbox":"PS Vita",P[panel],verFps?"sí":"no",modsJuego<0?"no están copiados":modsJuego?"sí":"no",recorte?"reducidos":"completos",rapido?"sí":"no",std::string(gancho?"L":"panel trasero")+(gancho!=ganchoIni?" *":""),vacioSi?"sí":"no",""};
+            const char* A[OPC]={"Ver la lista de logros","Los dibujos que enseña el juego en sus ayudas",ganchoIni?"Izquierda: granada     Derecha: libre":"Izquierda: granada     Derecha: gancho","Cuadros por segundo, arriba a la izquierda","Los de la carpeta mods. Se aplica al volver a abrir el juego","Lluvia, chispas, hojas y hierba cortada. Reducidos: más rápido","Si no llega a 60, pinta menos cuadros y el juego no va lento","Con L se salta con X; con el panel, se salta con L. Se aplica al volver a abrir","Apagado: catacumbas a 60, sin su fondo animado","SELECT + START también abre y cierra este menú"};
+            for(int i=0;i<OPC;i++){ float y=76.f+i*39; bool e=i==cur; uint32_t c=e?ORO:GRIS; dibujoJuego("smenu_bar",IC[i],96,y+19,2,c,1); letra(130+(e?6:0),y,T[i],3,c,1,0); if(W[i].empty()) continue; bool fl=e&&i&&!(i==4&&modsJuego<0); letra(fl?860:886,y,W[i],3,e?ORO:CLARO,1,2); if(fl){ letra(886,y,">",3,ORO,1,2); letra(860-letraAncho(W[i],3)-10,y,"<",3,ORO,1,2); } }
+            letra(480,474,modsCambio&&cur==4?"Cierra y vuelve a abrir el juego para aplicarlo":A[cur],2,CLARO,1,1); letra(480,504,"Izq. / der.: cambiar    Cruz: elegir    Círculo: volver",2,GRIS,1,1); } }
     vaciar(); tocado(); }
 
-// ---- "Logros" como una opcion mas del menu principal y de la pausa, antes de salir. El juego elige por numero: el "caso 5"
-// (salir) pasa a ser el 6 en la memoria, asi el 5 queda libre y lo atiende el port.
+// ---- "Logros" y "MODS" como dos opciones mas del menu principal y de la pausa, antes de salir. El juego elige por numero: el "caso 5"
+// (salir) pasa a ser el 7 en la memoria, asi el 5 y el 6 quedan libres y los atiende el port.
 // En el juego de PC el gancho va en el gatillo R2 y se salta con L; la Vita no tiene R2 y X queda sin usar. Se cambian los
 // controles de fabrica (gancho L, salto X) en el propio juego, asi los iconos y "Vincular controles" salen bien solos.
 void antes(){ bool ok; std::string t=leeJuego("mods.ini",ok); if(ok&&t.find("gancho=0")!=std::string::npos) gancho=0; ganchoIni=gancho; if(!gancho) return; int hechos=0; auto& D=R.D;
@@ -87,22 +93,22 @@ void antes(){ bool ok; std::string t=leeJuego("mods.ini",ok); if(ok&&t.find("gan
 static void parcheaMenus(){ auto& D=R.D; int hechos=0; for(auto& C:D.cod){ bool menu=C.n=="gml_Object_omenu_new_Draw_0",pausa=C.n=="gml_Script_gamestate_pause"; if(!menu&&!pausa) continue;
     uint8_t* B=&D.d[C.ini]; auto W=[&](uint32_t o){ uint32_t v; memcpy(&v,B+o,4); return v; }; const char* sel=menu?"menu_select":"state_select"; std::string ultima; uint32_t p=C.desp,fin=C.largo,ant=0,cinco=0; bool enCaso=false;
     while(p<fin){ uint32_t w=W(p),q=p; int k=w>>24,t1=w>>16&15; p+=4;
-        if(k==0xc0||k==0xc1||k==0xc2||k==0xc3){ if(t1==0||t1==3) p+=8; else if(t1!=15){ uint32_t r=W(p); p+=4; if(t1==5) ultima=D.var[r&0x7ffffff].n; else if(t1==6&&cinco&&D.txt(D.u(D.C["STRG"].first+4+4*r)+4)==std::string("pause_options")){ B[cinco]=6; hechos++; } } }
+        if(k==0xc0||k==0xc1||k==0xc2||k==0xc3){ if(t1==0||t1==3) p+=8; else if(t1!=15){ uint32_t r=W(p); p+=4; if(t1==5) ultima=D.var[r&0x7ffffff].n; else if(t1==6&&cinco&&D.txt(D.u(D.C["STRG"].first+4+4*r)+4)==std::string("pause_options")){ B[cinco]=7; hechos++; } } }
         else if(k==0x45||(k==0xd9)||(k==0xff&&t1==2)) p+=4;
-        if(k==0x15&&enCaso&&ultima==sel){ B[cinco]=6; hechos++; }
+        if(k==0x15&&enCaso&&ultima==sel){ B[cinco]=7; hechos++; }
         if(k==0x84&&(int16_t)w==5){ cinco=q; enCaso=(ant>>24)==0x86; } else if(k!=0x07){ cinco=0; enCaso=false; }   /* 0x07: conv */
         ant=w; } }
-    for(auto& x:D.spr) if(x.n=="smenu_bar"&&x.cuadros.size()>6) std::swap(x.cuadros[5],x.cuadros[6]);   /* iconos de la pausa: la flecha sigue en salir */
+    for(auto& x:D.spr) if(x.n=="smenu_bar"&&x.cuadros.size()>6){ registro("[extra] %d iconos de menu\n",(int)x.cuadros.size()); auto sal=x.cuadros[5],nota=x.cuadros[6]; x.cuadros.resize(5); x.cuadros.push_back(nota); x.cuadros.push_back(x.cuadros[1]); x.cuadros.push_back(sal); }   /* iconos de la pausa: la flecha sigue en salir */
     registro("[extra] menus del juego: %d cambios para la opcion Logros\n",hechos); }
 // La palabra segun el idioma del juego, mirando como llama a "salir"
 static std::string palabra(const std::string& salir){ if(salir=="Exit"||salir=="Go to menu"||salir.empty()||(unsigned char)salir[0]>127) return "Achievements"; if(salir.find("Sair")!=std::string::npos||salir.find("para o")!=std::string::npos) return "Conquistas"; return "Logros"; }
 // Anade "Logros" a las dos listas de textos del juego (se rehacen al cambiar de idioma)
 static void ponTexto(){ static const int iUi=R.id("ui_map_"),iAlto=R.id("menu_main_height"),iDatos=R.id("menu_main_data"); auto* g=R.global.obj(); auto q=g->v.find(iUi); if(q==g->v.end()) return;
-    for(const char* c:{"menu_main","pause_options"}){ Val* v=enMapa(q->second,c); if(!v||!v->arr()) continue; auto& a=v->arr()->v; if(a.size()!=6) continue; a.insert(a.begin()+5,Val(palabra(a[5].s())));
+    for(const char* c:{"menu_main","pause_options"}){ Val* v=enMapa(q->second,c); if(!v||!v->arr()) continue; auto& a=v->arr()->v; if(a.size()!=6) continue; { Val lg(palabra(a[5].s())); a.insert(a.begin()+5,Val("MODS")); a.insert(a.begin()+5,lg); }
         for(auto& i:R.insts) if(Obj* o=i.obj()){ auto d=o->v.find(iDatos); if(d!=o->v.end()&&d->second.arr()==v->arr()) o->v[iAlto]=(double)a.size(); } } }
-static bool elige(const char* var){ const int id=R.id(var),iEst=R.id("state"); for(auto& i:R.insts) if(Obj* o=i.obj()){ auto q=o->v.find(id); if(q==o->v.end()) continue; if((int)q->second.num()!=5) continue; if(std::string(var)=="menu_select"){ auto e=o->v.find(iEst); if(e==o->v.end()||(int)e->second.num()!=14) continue; } return true; } return false; }
+static int elige(const char* var){ const int id=R.id(var),iEst=R.id("state"); for(auto& i:R.insts) if(Obj* o=i.obj()){ auto q=o->v.find(id); if(q==o->v.end()) continue; int k=(int)q->second.num(); if(k!=5&&k!=6) continue; if(std::string(var)=="menu_select"){ auto e=o->v.find(iEst); if(e==o->v.end()||(int)e->second.num()!=14) continue; } return k; } return 0; }
 void trasDibujo(const Mando& m){ ponTexto(); static uint32_t mbAnt=0; bool pulsa=(m.pulsado&CRUZ)||((m.mb&1)&&!(mbAnt&1)); mbAnt=m.mb; if(abierto) return;
     static const int iGs=R.id("gamestate"); auto* g=R.global.obj(); auto q=g->v.find(iGs); int gs=q==g->v.end()?-1:(int)q->second.num(); static int gsAnt=-1; bool enPausa=gs==gsAnt&&gs==PAUSA; gsAnt=gs;
-    if(!pulsa) return; if((enPausa&&elige("state_select"))||elige("menu_select")){ abierto=lista=soloLista=true; arriba=0; ult=m.b; } }
+    if(!pulsa) return; int k=enPausa?elige("state_select"):0; if(!k) k=elige("menu_select"); if(k){ abierto=true; lista=soloLista=k==5; arriba=cur=0; ult=m.b; } }
 }
 

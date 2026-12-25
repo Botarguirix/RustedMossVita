@@ -7,7 +7,19 @@
 #include <sys/stat.h>
 #define F(n) fns()[n]=[](Ctx& c,Val* a,int k)->Val
 #define NU (void)c;(void)a;(void)k;
-static plat::Mando mando; static uint32_t ratAntes=0,ratPul=0,ratSue=0; void ponMando(const plat::Mando& m){ mando=m; ratPul=m.mb&~ratAntes; ratSue=~m.mb&ratAntes; ratAntes=m.mb; } void ratonCrudo(double& x,double& y){ x=mando.mx; y=mando.my; }
+static plat::Mando mando; static uint32_t ratAntes=0,ratPul=0,ratSue=0; void ponMando(const plat::Mando& m){ mando=m; ratPul=m.mb&~ratAntes; ratSue=~m.mb&ratAntes; ratAntes=m.mb; } 
+// Mando sin cambios: la libreria de controles del juego (~2 ms por paso en la Vita) solo hace falta al cambiar algo. Tras un cambio se la
+// deja correr 3 pasos (pulsado, mantenido, soltado) y luego una de cada 4 veces, por lo que cuenta tiempo. --sin quieto lo apaga.
+bool gSinQuieto=
+#ifdef __vita__
+    false;
+#else
+    !getenv("RM_QUIETO"); /* en PC hay teclado y aqui no se mira */
+#endif
+bool mandoQuieto(){ static plat::Mando a; static int n=0; auto lejos=[](float x,float y){ return std::fabs(x-y)>0.012f; };
+    bool igual=!gSinQuieto&&!mando.pulsado&&!mando.mb&&!a.mb&&!ratSue&&mando.b==a.b&&!lejos(mando.lx,a.lx)&&!lejos(mando.ly,a.ly)&&!lejos(mando.rx,a.rx)&&!lejos(mando.ry,a.ry)&&mando.mx==a.mx&&mando.my==a.my;
+    if(!igual){ a=mando; n=0; return false; } if(++n<=3||n%4==0){ a=mando; return false; } return true; }
+void ratonCrudo(double& x,double& y){ x=mando.mx; y=mando.my; }
 static bool ratB(uint32_t b,double n){ int i=(int)n; return i==1?b&1:i==2?b&2:i==-1?b!=0:i==0?b==0:false; }
 struct Txt{ std::string s; size_t p=0; }; static std::vector<Txt> tx;
 static Txt& T(const Val& v){ size_t i=(size_t)v.num(); if(i>=tx.size()) lanzar("archivo de texto no abierto"); return tx[i]; }
