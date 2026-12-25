@@ -10,7 +10,7 @@
 | 3 | Partida completa de ida y vuelta | ✅ Vita | Guardar, continuar, morir y seguir, visto en la consola | Nada (probado en un punto de guardado; muerte forzada por la prueba) | — |
 | 4 | Sonido | ⬜ | Música y efectos oídos en la consola | Escucharlo | usuario |
 | 5 | Juego entero | ⬜ | Gancho, jefes, mapa, tiendas y finales probados en la consola | Jugar más allá del principio; tiendas y finales ni en PC | IA + usuario |
-| 6 | Acabado | 🔧 | LiveArea propio, gatillos táctiles y aviso de logro vistos en la Vita | Reinstalar la burbuja y probar | IA + usuario |
+| 6 | Acabado | 🔧 | LiveArea propio, gatillos táctiles y aviso de logro vistos en la Vita | Falta LiveArea (borrar e instalar la burbuja) y gatillos | IA + usuario |
 | 7 | Publicar 1.0 | ⬜ | VPK solo con el motor, instrucciones y prueba desde cero en una consola limpia | Depende de 2 a 6 | IA + usuario |
 
 ## Hecho (22-12-2026)
@@ -60,10 +60,12 @@
    - ✅ .75 (23-12): guardar en `rm_mount_3`, cerrar el juego, continuar y morir: vuelve al punto de guardado con 7 de vida y sale la pantalla de muerte, vista en fotos. La colocó la prueba y los golpes fueron forzados.
    - 🖥️ 24-12, salas de jefes, tiendas y finales (32 salas, con mando automático): solo falló `rrobin_boss_0` (`par_hitbox` escribe en su mapa después de destruirse; ahora avisa y sigue). En las salas de jefes solo está comprobado que cargan y no dan error: en varias la jugadora muere y no hay combate completo. Tienda de abalorios de `rm_lake_under_24`: diálogo, menú, «No te alcanza» y salir. Las dos escenas `ocutscene_ending_4_x` (creadas por la prueba) llegan a los créditos con sus logros. Visto: en nombres en mayúsculas las vocales con tilde quedan en minúscula («LEóN»); falta mirar si en Steam pasa igual.
    - ✅ .73 (24-12): sale audio por el canal de la consola (volumen máximo 11742 y 14906 de 32767). ⬜ Nadie lo ha oído. ✅ .73 (24-12, fotos): tienda de abalorios (diálogo, menú, «No te alcanza») y una escena de final (`ocutscene_ending_4_1`, creada por la prueba) hasta los créditos y la vuelta al juego. Para capturar hay que encender antes la pantalla (`vita_rapido.sh pantalla`).
-   - ✅ .79 (24-12, mando automático): 68 salas seguidas sin cerrarse, 59,7 pasos y 54,3 imágenes por segundo de media, carga 200 ms; por debajo de 35 imágenes: `rm_lake_under_16` (32) y `rext_c71` (17). Sale audio en las 68. Menú de pausa visto. La partida guardada quedó igual. Dibujo fuera de cámara (dos pasadas): `rext_c70` de 27,6 a 29,5, `revt_g4` sin cambio (34), `rm_moss_6` de 36,5 a 37,6. ⬜ Mapa y menú MODS sin foto (salió mal la hora de captura). ⬜ Combates de jefes sin comprobar: la jugadora muere y vuelve al principio.
+   - ✅ .79 (24-12, mando automático): 68 salas seguidas sin cerrarse, 59,7 pasos y 54,3 imágenes por segundo de media, carga 200 ms; por debajo de 35 imágenes: `rm_lake_under_16` (32) y `rext_c71` (17). Sale audio en las 68. Menú de pausa visto. La partida guardada quedó igual. Dibujo fuera de cámara (dos pasadas): `rext_c70` de 27,6 a 29,5, `revt_g4` sin cambio (34), `rm_moss_6` de 36,5 a 37,6. (Mapa y menú MODS vistos después en la .75.) ⬜ Combates de jefes sin comprobar: la jugadora muere y vuelve al principio.
    - 🖥️ Golpe en `rrobin_boss_0`: completado el arreglo (`ds_map_exists` también fallaba). ⬜ Quedan dos errores de dibujo en ese combate (`duration` sin definir en una función de `orobin_room_controller`), sin revisar.
+   - 🖥️ Errores de dibujo del combate `rrobin_boss_0` (`duration` sin definir): arreglados. El motor borraba las variables de una instancia destruida aunque un método siguiera usándolas. 24-12, PC: combate y 71 salas sin avisos. ⬜ En la Vita. No está en el release v0.2.
+   - ✅ .75 (24-12, fotos): menú MODS; apagar el vacío de las catacumbas desde el menú (las 3 salas pasan a 59,7-59,9 imágenes por segundo); mapa; aviso de logro con icono.
 4. ⬜ Jugar más allá del principio: gancho, enemigos, jefes, mapa, pausa, tiendas.
-5. ⬜ LiveArea propio: el paquete lo lleva, pero la consola enseña el genérico. La primera instalación no lo tenía; reinstalar encima, copiarlo a `ur0:appmeta` y reiniciar no bastó. Falta borrar la burbuja e instalar de nuevo (partidas y datos están aparte). ✅ Imagen de inicio. ⬜ Gatillos táctiles y aviso de logro en la Vita.
+5. ⬜ LiveArea propio: el paquete lo lleva, pero la consola enseña el genérico. La primera instalación no lo tenía; reinstalar encima, copiarlo a `ur0:appmeta` y reiniciar no bastó. Falta borrar la burbuja e instalar de nuevo (partidas y datos están aparte). ✅ Imagen de inicio. ✅ Aviso de logro. ⬜ Gatillos táctiles en la Vita.
 
 ## Consolas
 Compartidas por turnos con otros ports. Pedir permiso al usuario y turno a la sesión que la tenga. Primera prueba hecha el 22-12-2026.
