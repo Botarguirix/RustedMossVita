@@ -13,5 +13,5 @@ void trasDibujo(const plat::Mando& m);   // "Logros" dentro del menu principal y
 void antes();                           // cambios de controles, antes de arrancar el codigo del juego
 bool mitad();                          // opcion: dibujar uno de cada dos cuadros cuando no llega a 60
 bool sinVacio(int obj);                  // opcion: no dibujar el vacio de las catacumbas
-bool sobra(int obj);                   // recorte: true en una de cada dos particulas de adorno
+bool recortando(); bool sobra(int obj);                   // recorte: true en una de cada dos particulas de adorno
 }

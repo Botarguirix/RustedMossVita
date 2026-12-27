@@ -1,6 +1,7 @@
 // Atajos: versiones nativas de los scripts del juego que mas tiempo gastan. Cada una hace lo mismo que el original en el
 // caso corriente; si ve algo raro devuelve false y se ejecuta el codigo original del juego. RM_SIN_ATAJOS=1 los apaga.
 #include "vm.h"
+#include "extra.h"
 #include "../comun/plat.h"
 #include <cstdlib>
 #include <cstring>
@@ -176,8 +177,10 @@ template<int T> static bool vacio(const Val& yo,Val*,int,int,Val& r){ if(!gfx::m
 static bool hierba(const Val& yo,Val*,int,int,Val& r){ Inst* o=aInst(yo.obj()); if(!o) return false; ID(xpos); ID(ypos); ID(game_width); ID(game_height); ID(base_angle); ID(extra_angle); ID(offset); ID(stiffness); ID(sway); ID(hsp); FN(draw_self); FN(instance_place); Obj *k=camara(),*g=R.global.obj(); if(!k) return NOV; Val *cx=m(k,i_xpos),*cy=m(k,i_ypos),*w=m(g,i_game_width),*h=m(g,i_game_height); if(!cx||!cy||!w||!h) return NOV; r=Val();
     if(o->x<cx->num()-32||o->y<cy->num()-32||o->x>cx->num()+w->num()+32||o->y>cy->num()+h->num()+32) return true; DE(ba,base_angle) DE(ex,extra_angle) DE(of,offset) DE(st,stiffness) DE(sw,sway) double e=(ex+std::sin(ahoraMs()*0.0006+of))*st; Inst* t[3]; double hs=0; Ctx c{yo,Val(),0}; double an=o->ang; o->ang=ba+ex; static const int q[3]={796,814,805}; for(int i=0;i<3;i++){ Val a[3]={Val(o->x),Val(o->y),Val(q[i])}; t[i]=aInst(f_instance_place(c,a,3).obj()); } if(t[0]){ Val* z=m(t[0],i_hsp); if(!z){ o->ang=an; return NOV; } hs=z->num(); }
     f_draw_self(c,nullptr,0); if(t[0]) e-=hs*sw; for(int i=1;i<3;i++) if(t[i]) e-=(t[i]->x-t[i]->xp)*sw*0.2; *m(o,i_extra_angle)=Val(e); return true; }
+// Con los adornos reducidos cada loseta cuenta una vez de cada cuatro pasos, y suma los cuatro de golpe (juego.cpp).
+int cadaLoseta(){ static const bool igual=getenv("RM_COMPARA")||getenv("RM_SIN_ATAJOS"); return !igual&&extra::recortando()?4:1; }
 // Losetas que se retuercen de vez en cuando: hay cientos y casi siempre solo cuentan. El resto lo hace el original.
-static bool retuerce(const Val& yo,Val*,int,int,Val& r){ YO ID(delay); ID(init); ID(timer); ID(timer_rate); Val *d=m(o,i_delay),*in=m(o,i_init),*t=m(o,i_timer),*v=m(o,i_timer_rate); if(!d||!in||!t||!v||d->si()||!in->si()||!t->esNum()||!v->esNum()) return false; double x=t->num()+v->num(); if(x>420) return false; *t=Val(x); r=Val(); return true; }
+static bool retuerce(const Val& yo,Val*,int,int,Val& r){ YO ID(delay); ID(init); ID(timer); ID(timer_rate); Val *d=m(o,i_delay),*in=m(o,i_init),*t=m(o,i_timer),*v=m(o,i_timer_rate); if(!d||!in||!t||!v||d->si()||!in->si()||!t->esNum()||!v->esNum()) return false; double x=t->num()+v->num()*cadaLoseta(); if(x>420) return false; *t=Val(x); r=Val(); return true; }
 // El dibujo de las alas calcula toda su forma aunque el paso no se ensene. Lo que deja escrito son constantes que el
 // siguiente dibujo vuelve a poner, asi que en un paso oculto no hace falta.
 static bool alas(const Val&,Val*,int,int,Val& r){ if(!gfx::mudo) return false; r=Val(); return true; }

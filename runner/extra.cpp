@@ -60,6 +60,7 @@ bool paso(Mando& m,double ms){ static double rep=0; msM+=(std::min(ms,200.)-msM)
     if(!abierto) suelta=true; m.b=m.pulsado=0; m.mb=0; return true; }
 
 bool sinVacio(int o){ static int cual=-2; if(cual==-2){ cual=-1; for(size_t i=0;i<R.D.obj.size();i++) if(R.D.obj[i].n=="ovoid_render") cual=(int)i; } return !vacioSi&&o==cual; }
+bool recortando(){ return recorte; }
 // Particulas que solo se mueven y se ven: con el recorte se quita una de cada dos
 bool sobra(int o){ static std::vector<signed char> es; static unsigned n=0; if(!recorte||o<0) return false; if(es.empty()){ es.assign(R.D.obj.size(),0); for(size_t i=0;i<es.size();i++){ auto& x=R.D.obj[i].n; es[i]=x=="oparticle"||x=="ograss_particle"||x=="ophy_dot"||x=="orain_drop"; } } return o<(int)es.size()&&es[o]&&(++n&1); }
 
