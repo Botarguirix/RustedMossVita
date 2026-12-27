@@ -38,6 +38,7 @@
 - Memoria: las 27 páginas de textura ocupan 84 MiB en DXT5 (la 25 y la 26 van exactas). Se preparan en la consola la primera vez.
 
 - ✅ Atasco tras el segundo guardado: resuelto, confirmado por el usuario jugando en la consola. Esa sala, `rm_test_4_alt_3`, solo se pasa con el gancho, que estaba en el panel trasero. Ahora el gancho va en L y el salto en X (✅ visto en la .79; se cambia en MODS). Queda el vigilante `[vigia]` en `registro.txt`.
+- 🔎 Segundo aviso de atasco, "a la derecha del segundo guardado" (solo PC, falta verlo en la Vita): a la derecha está la sala del jefe y luego `rm_test_7_alt`, con un foso de setas azules que devuelve al borde. Ahí no hay musgo enganchable y con el salto y el gancho no se cruza: así vienen los datos del juego, y la cámara fija también. El camino sigue por la izquierda: en `rm_test_4_alt_3` se salta desde la cornisa del guardado, se engancha el musgo del techo, se pasa el muro y se cae por el hueco (sala 223). Comprobado con los recortes de la Vita: 6 de 8 intentos pasan. Sin explicar: si el usuario ve otra cosa, mirar `[vigia]` en `registro.txt`.
 - ✅ La pantalla de datos de la partida iba a 3 cuadros por segundo en la consola: el juego llama a `file_exists` 7 veces por cuadro y se leía el archivo entero. Ahora se recuerda la respuesta: dibujo de 71 a 10 ms.
 
 ## Qué falta, en orden
