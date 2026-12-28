@@ -91,6 +91,6 @@ Pruebas: [TESTING.md](TESTING.md).
 
 ## Reglas comunes de publicación (VitaComun 35 y 36, anotadas el 28-12-2026)
 - ✅ Release 1.0 con el VPK del motor y las herramientas adjuntas; README al día.
-- ⬜ Falta la herramienta del **VPK personal**: que detenga si `data.win` no es la versión admitida (hoy `preparar_datos.ps1` solo avisa), que admita imágenes propias de LiveArea y que diga qué lleva el VPK. Como el motor no necesita compilarse con datos del juego, basta con cambiar las imágenes dentro del VPK.
+- ✅ Herramienta del VPK personal (`tools/vpk_personal.py`, adjunta en el release): detiene si `data.win` no es la admitida, cambia las imágenes del VPK público y dice qué lleva. 🖥️ Probada en PC; ⬜ el VPK personal no se ha instalado en una Vita.
 - ✅ Arte del VPK público (usuario, 28-12): el icono y la LiveArea son distintos del arte original del juego y se pueden publicar; la regla quedó en VitaComun 36.
 - ⬜ Sin probar: instalar el VPK del 1.0 desde cero.

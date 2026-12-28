@@ -51,6 +51,8 @@ Opcional:
 - La carpeta `mods`, con los mods del propio juego.
 - Los nombres e iconos oficiales de los logros: `python tools/logros_steam.py` (necesita Pillow) crea `logros_nombres.txt` y `logros_iconos.bin`. Cópialos a la misma carpeta.
 
+**VPK personal (opcional).** El VPK de Releases ya funciona con tus datos. Si quieres tus propias imágenes de icono y LiveArea, pon `RustedMossVita.vpk` junto a las herramientas, tus PNG en una carpeta `imagenes` (`icon0.png` 128×128, `pic0.png` 960×544, `bg.png` 840×500, `startup.png` 280×158) y ejecuta `VPK_PERSONAL.bat` (Python y Pillow). Se detiene si tu `data.win` no es la versión admitida y deja `personal/RustedMossVita-personal.vpk`, con el mismo motor, sin atajos ni datos del juego. Desde el repositorio: `python tools/vpk_personal.py`, que deja el VPK en `build/personal/`.
+
 Para actualizar, instala el VPK encima. Las partidas están en `ux0:data/rustedmoss/partidas`.
 
 ### Controles
@@ -101,7 +103,7 @@ A custom PS Vita engine (not an emulator) that runs the **original** `data.win` 
 - **Legal:** this project does not support, promote or enable piracy. You need **your own legal copy**. The repository contains nothing from the game. The VPK is engine-only and does not run by itself; its icon and LiveArea images do show game art, which belongs to its authors. Non-profit fan project, not affiliated with the authors, Steam or Sony.
 - **Required version:** Steam App ID 1772830, build 21324001. `data.win` is 126,119,296 bytes (SHA-256 and check command above).
 - **Requirements:** HENkaku or Ensō, VitaShell, `ur0:data/libshacccg.suprx` and about 550 MB free on `ux0:`. The port requests 444 MHz CPU and 222 MHz GPU; going higher is your choice and means more heat and wear.
-- **Install:** install `RustedMossVita.vpk` from [Releases](https://github.com/Botarguirix/RustedMossVita/releases). Then run `PREPARAR.bat` from `RustedMossVita-herramientas.zip` and copy the resulting `rustedmoss` folder to `ux0:data/`, or copy by hand `data.win`, `options.ini`, `sdl2.txt`, `controllertypes.csv`, `controllerblacklist.csv`, every `snd_*.ogg` and the folders `languages`, `fonts`, `light_data`, `rooms` and `Fern_custom` from `Steam/steamapps/common/Mose/` to `ux0:data/rustedmoss/`. The first launch takes a few minutes.
+- **Install:** install `RustedMossVita.vpk` from [Releases](https://github.com/Botarguirix/RustedMossVita/releases). Then run `PREPARAR.bat` from `RustedMossVita-herramientas.zip` and copy the resulting `rustedmoss` folder to `ux0:data/`, or copy by hand `data.win`, `options.ini`, `sdl2.txt`, `controllertypes.csv`, `controllerblacklist.csv`, every `snd_*.ogg` and the folders `languages`, `fonts`, `light_data`, `rooms` and `Fern_custom` from `Steam/steamapps/common/Mose/` to `ux0:data/rustedmoss/`. The first launch takes a few minutes. Optional: `VPK_PERSONAL.bat` (Python + Pillow) checks your game version and repacks the public VPK with your own icon and LiveArea images; same engine, no game data.
 - **Controls:** see the image above. ✕ jumps, L fires and releases the grapple, R shoots, right stick aims, □ interacts and saves, △ heals, ○ picks a weapon, the upper left of the rear touchpad throws a grenade. SELECT + START opens MODS, where the original grapple and jump layout can be restored.
 - **Achievements:** all 46 are tracked locally and never sent to Steam.
 - **License:** original work here is [MIT](docs/LICENCIA.md). It does not cover the game or third-party libraries.
