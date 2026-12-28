@@ -4,3 +4,4 @@
 - Motor en `runner/`, plataforma en `comun/`, pruebas en `tools/`. Datos y capturas en `work/` (ignorado).
 - Consolas compartidas con otros ports: pedir permiso al usuario, mirar las reservas y hablar con la sesión que la use antes de tocarla.
 - No decir "funciona" sin verlo en la Vita. Separar Vita, Vita3K y PC.
+- Antes de tocar una consola, tomar turno en el repo privado `VitaTurnos` (`../VitaTurnos/turnos.sh`), además de `vita_reserva.sh`: también las usan otras cuentas.
