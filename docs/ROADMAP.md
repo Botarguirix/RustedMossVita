@@ -9,9 +9,9 @@
 | 2 | Velocidad | 🔧 casi | 60 pasos por segundo en todo el juego, sin tirones propios del port | Jefes y salas sin medir; cambio de sala en las grandes; imágenes por debajo de 60 en las pesadas | IA |
 | 3 | Partida completa de ida y vuelta | ✅ Vita | Guardar, continuar, morir y seguir, visto en la consola | Nada (probado en un punto de guardado; muerte forzada por la prueba) | — |
 | 4 | Sonido | ⬜ | Música y efectos oídos en la consola | Escucharlo | usuario |
-| 5 | Juego entero | ⬜ | Gancho, jefes, mapa, tiendas y finales probados en la consola | Jugar más allá del principio; tiendas y finales ni en PC | IA + usuario |
-| 6 | Acabado | 🔧 | LiveArea propio, gatillos táctiles y aviso de logro vistos en la Vita | Falta LiveArea (borrar e instalar la burbuja) y gatillos | IA + usuario |
-| 7 | Publicar 1.0 | ⬜ | VPK solo con el motor, instrucciones y prueba desde cero en una consola limpia | Depende de 2 a 6 | IA + usuario |
+| 5 | Juego entero | 🔧 | Gancho, jefes, mapa, tiendas y finales probados en la consola | Vencer a un jefe y jugar más allá del principio; tienda, un final y mapa ya vistos | IA + usuario |
+| 6 | Acabado | 🔧 | LiveArea propio, gatillos táctiles y aviso de logro vistos en la Vita | Gatillos táctiles | IA + usuario |
+| 7 | Publicar 1.0 | 🔧 | VPK solo con el motor, instrucciones y prueba desde cero en una consola limpia | Publicada el 28-12; falta instalarla desde cero en una consola | IA + usuario |
 
 ## Hecho (22-12-2026)
 - ✅ En la Vita: preparación del primer arranque, idiomas, menú en español, ranura vacía, dificultad, diálogo inicial y primera sala (`rm_start_0`), moviendo al personaje.
@@ -82,7 +82,7 @@
    - 🖥️ Errores de dibujo del combate `rrobin_boss_0` (`duration` sin definir): arreglados. El motor borraba las variables de una instancia destruida aunque un método siguiera usándolas. 24-12, PC: combate y 71 salas sin avisos. ✅ .75 (25-12, v0.3): la sala del jefe con mando automático no da ese error (solo 4 avisos de `ds_map_set`, esperados); las 71 salas, sin avisos, 60 pasos y 54,0 imágenes por segundo (41 salas ≥55, 6 <45, peor 30,1). ⬜ No comprobado vencer al jefe.
    - ✅ .75 (24-12, fotos): menú MODS; apagar el vacío de las catacumbas desde el menú (las 3 salas pasan a 59,7-59,9 imágenes por segundo); mapa; aviso de logro con icono.
 4. ⬜ Jugar más allá del principio: gancho, enemigos, jefes, mapa, pausa, tiendas.
-5. 🔧 LiveArea propio (✅ visto en la .79, 27-12, en una captura): el paquete lo lleva, pero la consola enseña el genérico. La primera instalación no lo tenía; reinstalar encima, copiarlo a `ur0:appmeta` y reiniciar no bastó. Falta borrar la burbuja e instalar de nuevo (partidas y datos están aparte). ✅ Imagen de inicio. ✅ Aviso de logro. ⬜ Gatillos táctiles en la Vita.
+5. 🔧 LiveArea propio (✅ visto en la .79, 27-12, en una captura): Instalando encima de una versión sin él seguía saliendo el genérico; hay que borrar la burbuja e instalar de nuevo (partidas y datos están aparte). ✅ Imagen de inicio. ✅ Aviso de logro. ⬜ Gatillos táctiles en la Vita.
 
 ## Consolas
 Compartidas por turnos con otros ports. Pedir permiso al usuario y turno a la sesión que la tenga. Primera prueba hecha el 22-12-2026.
@@ -93,4 +93,5 @@ Pruebas: [TESTING.md](TESTING.md).
 - ✅ Release 1.0 con el VPK del motor y las herramientas adjuntas; README al día.
 - ✅ Herramienta del VPK personal (`tools/vpk_personal.py`, adjunta en el release): detiene si `data.win` no es la admitida, cambia las imágenes del VPK público y dice qué lleva. 🖥️ Probada en PC; ⬜ el VPK personal no se ha instalado en una Vita.
 - ✅ Arte del VPK público (usuario, 28-12): el icono y la LiveArea son distintos del arte original del juego y se pueden publicar; la regla quedó en VitaComun 36.
+- 🖥️ PC (28-12): `tools/preparar_datos.ps1` en una carpeta vacía junta 473 MB con logros incluidos; el motor de PC arranca con esos datos y llega a la primera sala sin errores. El VPK local (mismo tamaño que el publicado) lleva 7 archivos: motor y arte propio.
 - ⬜ Sin probar: instalar el VPK del 1.0 desde cero.
