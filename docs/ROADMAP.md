@@ -88,3 +88,9 @@
 Compartidas por turnos con otros ports. Pedir permiso al usuario y turno a la sesión que la tenga. Primera prueba hecha el 22-12-2026.
 
 Pruebas: [TESTING.md](TESTING.md).
+
+## Reglas comunes de publicación (VitaComun 35 y 36, anotadas el 28-12-2026)
+- ✅ Release 1.0 con el VPK del motor y las herramientas adjuntas; README al día.
+- ⬜ Falta la herramienta del **VPK personal**: que detenga si `data.win` no es la versión admitida (hoy `preparar_datos.ps1` solo avisa), que admita imágenes propias de LiveArea y que diga qué lleva el VPK. Como el motor no necesita compilarse con datos del juego, basta con cambiar las imágenes dentro del VPK.
+- ⬜ Por decidir (usuario): la 36 pide un VPK público sin nada del juego, y el icono y la LiveArea del 1.0 usan su arte (decisión anterior del usuario).
+- ⬜ Sin probar: instalar el VPK del 1.0 desde cero.
