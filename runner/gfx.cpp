@@ -1,3 +1,4 @@
+#include <memory>
 #include "gfx.h"
 #include "../comun/gl.h"
 #include "../comun/plat.h"
@@ -127,15 +128,15 @@ bool tam(int t,int& w,int& h){ if(t>=0&&t<(int)R.D.tex.size()){ w=R.D.tex[t].w; 
 int nueva(int w,int h,const uint8_t* p){ static int sig=DIN; calla(); Tex t; t.id=hazTex(w,h,p); t.w=w; t.h=h; din[sig]=t; return sig++; }
 void borrar(int t){ auto i=din.find(t); if(i==din.end()) return; calla(); glDeleteTextures(1,&i->second.id); din.erase(i); }
 // Un framebuffer real por tamano (limite de la Vita: ~48 en toda la sesion); la textura se engancha al usarlo
-static std::map<std::pair<int,int>,std::pair<GLuint,GLuint>> fbo;
-static void enlazaFbo_(Sup* s){ if(!s){ glBindFramebuffer(GL_FRAMEBUFFER,0); glViewport(0,0,PW,PH); return; } const int rw=s->t.w/s->k,rh=s->t.h/s->k; auto& f=fbo[{rw,rh}]; if(!f.first) glGenFramebuffers(1,&f.first); glBindFramebuffer(GL_FRAMEBUFFER,f.first); if(f.second!=s->t.id){ glFramebufferTexture2D(GL_FRAMEBUFFER,GL_COLOR_ATTACHMENT0,GL_TEXTURE_2D,s->t.id,0); f.second=s->t.id; gNEng++; } glViewport(0,0,rw,rh); }
+struct Destino{ std::pair<GLuint,GLuint> f[4]; int sig=0; }; static std::map<std::pair<int,int>,Destino> fbo; int vueltas=1; /* destinos por tamano, usados por turnos: cada uno admite pocas pasadas por imagen y si se pasa, la grafica espera */
+static void enlazaFbo_(Sup* s){ if(!s){ glBindFramebuffer(GL_FRAMEBUFFER,0); glViewport(0,0,PW,PH); return; } const int rw=s->t.w/s->k,rh=s->t.h/s->k; auto& de=fbo[{rw,rh}]; if(fbo.size()<=8) de.sig=(de.sig+1)%std::max(1,std::min(4,vueltas)); else de.sig=0; auto& f=de.f[de.sig]; if(!f.first) glGenFramebuffers(1,&f.first); glBindFramebuffer(GL_FRAMEBUFFER,f.first); if(f.second!=s->t.id){ glFramebufferTexture2D(GL_FRAMEBUFFER,GL_COLOR_ATTACHMENT0,GL_TEXTURE_2D,s->t.id,0); f.second=s->t.id; gNEng++; } glViewport(0,0,rw,rh); }
 static void enlazaFbo(Sup* s){ gNFbo++; bAct=-9; if(!gMideGl){ enlazaFbo_(s); return; } double t=plat::segundos(); enlazaFbo_(s); gTFbo+=plat::segundos()-t; }
 static void destinoReal(){ auto i=sup.find(act); enlazaFbo(act<0||i==sup.end()?nullptr:&i->second); }
 static void ponFbo(int a){ if(a==bAct) return; auto i=sup.find(a); enlazaFbo(a<0||i==sup.end()?nullptr:&i->second); bAct=a; }
 static void aCero(){ glDisable(GL_SCISSOR_TEST); glColorMask(1,1,1,1); glClearColor(0,0,0,0); glClear(GL_COLOR_BUFFER_BIT); puOk=false; }
 int supCrear(int w,int h,int id){ static int sig=1; if(w<1||h<1||w>4096||h>4096) lanzar("tamano de superficie no valido: "+std::to_string(w)+"x"+std::to_string(h)); calla(); if(id<0) id=sig++; Sup s; s.t.w=w; s.t.h=h; s.t.id=hazTex(w,h,nullptr); sup[id]=s; enlazaFbo(&sup[id]); aCero(); destinoReal(); return id; }
 bool supHay(int s){ return sup.count(s)!=0; }
-void supLibre(int s){ auto i=sup.find(s); if(i==sup.end()) return; calla(); for(auto& f:fbo) if(f.second.second==i->second.t.id) f.second.second=0; glDeleteTextures(1,&i->second.t.id); sup.erase(i); if(act==s){ act=-1; destinoReal(); } }
+void supLibre(int s){ auto i=sup.find(s); if(i==sup.end()) return; calla(); for(auto& d:fbo) for(auto& f:d.second.f) if(f.second==i->second.t.id) f.second=0; glDeleteTextures(1,&i->second.t.id); sup.erase(i); if(act==s){ act=-1; destinoReal(); } }
 void supMedir(int s,int w,int h){ auto i=sup.find(s); if(i!=sup.end()&&i->second.t.w==w&&i->second.t.h==h) return; int a=act; supLibre(s); supCrear(w,h,s); act=a; destinoReal(); }
 bool supDestino(int s){ auto i=sup.find(s); if(i==sup.end()) return false; vaciar(); Guarda g; g.s=act; memcpy(g.v,M[0],64); memcpy(g.p,M[1],64); pila.push_back(g); act=s; orto(0,0,i->second.t.w,i->second.t.h); return true; }
 void supVuelve(){ if(pila.empty()) return; vaciar(); Guarda g=pila.back(); pila.pop_back(); act=g.s; memcpy(M[0],g.v,64); memcpy(M[1],g.p,64); }
@@ -164,10 +165,36 @@ static void atrib(const Fmt& f,const uint8_t* b){ bool h[5]={}; for(int k=0;k<f.
 static Fmt fmtV(){ Fmt f; f.nc=3; f.c[0]={0,3,0,false}; f.c[1]={2,2,12,false}; f.c[2]={1,4,20,true}; f.paso=sizeof(V); return f; }
 static Fmt corto(const Formato& f){ Fmt r; for(auto& c:f.c) if(c.uso<5&&r.nc<5) r.c[r.nc++]=c; r.paso=f.paso; return r; }
 // ---- ejecutar la lista (en la Vita, en otro nucleo)
-static void ejecuta(Lista& l){ const GLenum pr[]={0,GL_POINTS,GL_LINES,GL_LINE_STRIP,GL_TRIANGLES,GL_TRIANGLE_STRIP,GL_TRIANGLE_FAN}; for(auto& o:l.o){ const uint8_t* d=l.d.data()+o.des; double t0=gMideGl?plat::segundos():0; switch(o.op){
-    case O_DIBUJA: { const Foto& q=l.f[(size_t)o.foto]; prepara(o,q); glBindBuffer(GL_ARRAY_BUFFER,o.vbo); atrib(o.fmt,o.vbo?nullptr:d); glDrawArrays(pr[o.prim>0&&o.prim<7?o.prim:4],0,o.n); if(o.vbo) glBindBuffer(GL_ARRAY_BUFFER,0); if(gMideGl){ gTGl+=plat::segundos()-t0; gNGl++; } break; }
-    case O_LIMPIA: { ponFbo(o.act); const uint32_t c=(uint32_t)o.tex; glDisable(GL_SCISSOR_TEST); glColorMask(o.masc[0],o.masc[1],o.masc[2],o.masc[3]); puOk=false; glClearColor((c&255)/255.f,(c>>8&255)/255.f,(c>>16&255)/255.f,o.ref); glClear(GL_COLOR_BUFFER_BIT); if(gMideGl){ gTLim+=plat::segundos()-t0; gNLim++; } break; }
-    case O_UNI: { if(enUso!=o.vbo){ glUseProgram(o.vbo); enUso=o.vbo; } const float* v=(const float*)d; switch(o.prim){ case 0: glUniform1i(o.tex,(GLint)v[0]); break; case 1: glUniform1fv(o.tex,o.n,v); break; case 2: glUniform2fv(o.tex,o.n,v); break; case 3: glUniform3fv(o.tex,o.n,v); break; case 4: glUniform4fv(o.tex,o.n,v); break; default: glUniformMatrix4fv(o.tex,1,GL_FALSE,v); } break; } } } l.o.clear(); l.f.clear(); l.d.clear(); }
+int porPasada=0; static std::map<std::string,std::pair<double,int>> pasadas; static const std::string& nomSh(int s);
+static void apuntaPasada(const Lista& l,const Orden* a,double& t){ glFinish(); const double b=plat::segundos(); std::string k; if(a){ auto i=sup.find(a->act); char z[120]; int w=PW,h=PH; if(a->act>=0&&i!=sup.end()){ w=i->second.t.w/i->second.k; h=i->second.t.h/i->second.k; } snprintf(z,120,"sup %d %dx%d ultimo %s",a->act,w,h,a->op==O_DIBUJA?nomSh(l.f[(size_t)a->foto].sh).c_str():"limpia"); k=z; } else k="inicio"; auto& q=pasadas[k]; q.first+=b-t; q.second++; t=plat::segundos(); }
+void informePasadas(int n){ calla(); std::vector<std::pair<double,std::string>> v; double s=0; for(auto& q:pasadas){ char z[200]; snprintf(z,200,"%5.2f ms (%.1f) %s",q.second.first*1000/n,(double)q.second.second/n,q.first.c_str()); v.push_back({q.second.first,z}); s+=q.second.first; } std::sort(v.rbegin(),v.rend()); registro("[pasada] total %.2f ms por imagen\n",s*1000/n); for(size_t i=0;i<v.size()&&i<16;i++) registro("[pasada] %s\n",v[i].second.c_str()); pasadas.clear(); }
+static void hazOrden(const Lista& l,const Orden& o){ static const GLenum pr[]={0,GL_POINTS,GL_LINES,GL_LINE_STRIP,GL_TRIANGLES,GL_TRIANGLE_STRIP,GL_TRIANGLE_FAN}; const uint8_t* d=l.d.data()+o.des; double t0=gMideGl?plat::segundos():0;
+    if(o.op==O_DIBUJA){ const Foto& q=l.f[(size_t)o.foto]; prepara(o,q); glBindBuffer(GL_ARRAY_BUFFER,o.vbo); atrib(o.fmt,o.vbo?nullptr:d); glDrawArrays(pr[o.prim>0&&o.prim<7?o.prim:4],0,o.n); if(o.vbo) glBindBuffer(GL_ARRAY_BUFFER,0); if(gMideGl){ gTGl+=plat::segundos()-t0; gNGl++; } }
+    else if(o.op==O_LIMPIA){ ponFbo(o.act); const uint32_t c=(uint32_t)o.tex; glDisable(GL_SCISSOR_TEST); glColorMask(o.masc[0],o.masc[1],o.masc[2],o.masc[3]); puOk=false; glClearColor((c&255)/255.f,(c>>8&255)/255.f,(c>>16&255)/255.f,o.ref); glClear(GL_COLOR_BUFFER_BIT); if(gMideGl){ gTLim+=plat::segundos()-t0; gNLim++; } } }
+/* Juntar pasadas: en la Vita cada cambio de superficie cuesta ~0,75 ms aunque solo pinte un punto (medido en la .79, 27-12-2026), y el juego alterna
+   sin necesidad (principal, hierba, principal, hierba...). Dos pasadas a la misma superficie se unen si nada de lo que hay en medio lee o escribe lo
+   que se mueve: la imagen es la misma. Los valores de los shaders viajan con cada dibujo, porque el orden cambia. */
+bool juntar=true;
+struct ValU{ int prim=0,n=0; std::vector<float> d; }; typedef std::map<GLint,std::shared_ptr<const ValU>> Valores;
+static std::map<GLuint,std::shared_ptr<Valores>> uAhora; static std::map<GLuint,Valores> uPuesto;
+struct Paso{ const Orden* o; std::shared_ptr<Valores> u; GLuint pr; }; struct Grupo{ int act; std::vector<Paso> p; std::vector<int> lee; bool soloLimpia; };
+static bool tiene(const std::vector<int>& v,int x){ return std::find(v.begin(),v.end(),x)!=v.end(); }
+static void ponValor(GLuint pr,GLint loc,const ValU& v){ if(enUso!=pr){ glUseProgram(pr); enUso=pr; } const float* d=v.d.data(); switch(v.prim){ case 0: glUniform1i(loc,(GLint)d[0]); break; case 1: glUniform1fv(loc,v.n,d); break; case 2: glUniform2fv(loc,v.n,d); break; case 3: glUniform3fv(loc,v.n,d); break; case 4: glUniform4fv(loc,v.n,d); break; default: glUniformMatrix4fv(loc,1,GL_FALSE,d); } }
+static void ponValores(const Paso& p){ if(!p.pr) return; auto& ya=uPuesto[p.pr]; for(auto& q:ya) if(q.second&&(!p.u||!p.u->count(q.first))){ ValU z=*q.second; std::fill(z.d.begin(),z.d.end(),0.f); ponValor(p.pr,q.first,z); q.second=nullptr; } /* aun sin valor en ese momento: cero */ if(p.u) for(auto& q:*p.u){ auto& x=ya[q.first]; if(x!=q.second){ ponValor(p.pr,q.first,*q.second); x=q.second; } } }
+static void ejecuta(Lista& l,bool fin=false){ static std::vector<Orden> cola; std::vector<Orden> antes; antes.swap(cola); std::vector<Grupo> g;
+    auto mete=[&](const Orden& o,Paso p,const int* lee,int nl){ if(g.empty()||g.back().act!=o.act) g.push_back({o.act,{},{},true}); Grupo& k=g.back(); k.p.push_back(std::move(p)); if(o.op!=O_LIMPIA) k.soloLimpia=false; for(int i=0;i<nl;i++) if(!tiene(k.lee,lee[i])) k.lee.push_back(lee[i]); };
+    for(auto& o:antes) mete(o,{&o,nullptr,0},nullptr,0);
+    for(auto& o:l.o){ if(o.op==O_UNI){ auto& a=uAhora[o.vbo]; if(!a) a=std::make_shared<Valores>(); else if(a.use_count()>1) a=std::make_shared<Valores>(*a); auto v=std::make_shared<ValU>(); v->prim=o.prim; v->n=o.n; const float* d=(const float*)(l.d.data()+o.des); v->d.assign(d,d+(o.prim==0?1:o.prim<5?o.prim*o.n:16)); (*a)[o.tex]=v; continue; }
+        if(o.op==O_LIMPIA){ mete(o,{&o,nullptr,0},nullptr,0); continue; }
+        const Foto& q=l.f[(size_t)o.foto]; int lee[8],n=0; if(o.tex>=SUP) lee[n++]=o.tex-SUP; const bool sh=q.sh>=0&&P(q.sh).estado==1; for(int i=1;i<8;i++) if(q.et[i]>=SUP) lee[n++]=q.et[i]-SUP; const GLuint pr=sh?P(q.sh).id:0; auto u=uAhora.find(pr); mete(o,{&o,u==uAhora.end()?nullptr:u->second,pr},lee,n); }
+    if(juntar){ std::vector<Grupo> r; for(auto& k:g){ int q=(int)r.size()-1; bool baja=true,sube=true; /* baja: la pasada vieja puede esperar a esta; sube: esta puede adelantarse */ int de=-1; for(int i=q;i>=0;i--){ if(r[i].act==k.act){ de=i; break; } }
+            if(de>=0) for(int i=de+1;i<=q;i++){ if(tiene(r[i].lee,k.act)) baja=sube=false; if(tiene(r[de].lee,r[i].act)) baja=false; if(tiene(k.lee,r[i].act)) sube=false; }
+            if(de<0||(!baja&&!sube)){ r.push_back(std::move(k)); continue; } Grupo& v=r[de]; v.p.insert(v.p.end(),std::make_move_iterator(k.p.begin()),std::make_move_iterator(k.p.end())); for(int x:k.lee) if(!tiene(v.lee,x)) v.lee.push_back(x); v.soloLimpia=v.soloLimpia&&k.soloLimpia; if(baja&&de<q){ Grupo t=std::move(v); r.erase(r.begin()+de); r.push_back(std::move(t)); } }
+        /* una limpieza suelta al final se deja para el principio del cuadro siguiente: alli se une a la pasada que venga */
+        if(fin) for(int i=(int)r.size()-1;i>=0;i--) if(r[i].soloLimpia&&r[i].act>=0){ bool lo=false; for(size_t j=i+1;j<r.size();j++) lo|=tiene(r[j].lee,r[i].act); if(lo) continue; for(auto& p:r[i].p) cola.push_back(*p.o); r.erase(r.begin()+i); }
+        g.swap(r); }
+    const Orden* previa=nullptr; double tPas=porPasada?plat::segundos():0; for(auto& k:g) for(auto& p:k.p){ const Orden& o=*p.o; if(porPasada){ if(previa&&(porPasada>2||previa->act!=o.act)) apuntaPasada(l,previa,tPas); previa=&o; } if(o.op==O_DIBUJA) ponValores(p); hazOrden(l,o); }
+    if(porPasada&&previa) apuntaPasada(l,previa,tPas); l.o.clear(); l.f.clear(); l.d.clear(); }
 // Una superficie no puede leerse a si misma mientras se dibuja en ella: se lee de una copia
 // Pasa una superficie a media resolucion: el juego la sigue viendo del mismo tamano, se pintan 4 veces menos pixeles
 void mitadSup(int s){ auto i=sup.find(s); if(i==sup.end()||i->second.k!=1||i->second.t.w<8||i->second.t.h<8) return; const int w=i->second.t.w,h=i->second.t.h,tmp=3000000,a=act;
@@ -186,7 +213,7 @@ static bool tinteBajo(const std::vector<V>& l,int tex){ if(!lutBajo||shAct<0||l.
     for(auto& q:l) if((q.x!=x0&&q.x!=x1)||(q.y!=y0&&q.y!=y1)||memcmp(&q.r,&l[0].r,4)) return false;
     const bool con=tex>=0; int w=4,h=4,W=0,H=0; if(con){ if(tex<SUP||tex-SUP==act||!tam(tex,W,H)) return false; const float a=(u1-u0)*W,b=(v1-v0)*H; w=(int)lroundf(a); h=(int)lroundf(b); if(w<1||h<1||fabsf(a-w)>0.01f||fabsf(b-h)>0.01f) return false; }
     float t[16],m[16]; mul(M[2],M[0],t); mul(t,M[1],m); int DW=PW,DH=PH; if(act>=0&&!tam(SUP+act,DW,DH)) return false; if(m[1]!=0||m[4]!=0) return false; if(fabsf(m[0])*(x1-x0)/2*DW<1.5f*w||fabsf(m[5])*(y1-y0)/2*DH<1.5f*h) return false;
-    if(cuentaPix) pix[std::string("tintebajo | ")+nomSh(shAct)+" | chica"]+=(double)w*h; const int id=1000000+w*4096+h; if(!supHay(id)) supCrear(w,h,id);
+    if(cuentaPix) pix[std::string("tintebajo | ")+nomSh(shAct)+" | chica"]+=(double)w*h; static int64_t cT=-1; static int nT=0; if(cT!=cuadroN){ cT=cuadroN; nT=0; } const int id=1000000+w*4096+h+20000000*std::min(nT++,3); /* una superficie por uso: asi las pasadas a la pantalla se pueden juntar */ if(!supHay(id)) supCrear(w,h,id);
     std::vector<V> a=l,b=l; for(int i=0;i<6;i++){ const bool der=con?l[i].u!=u0:l[i].x!=x0,aba=con?l[i].v!=v0:l[i].y!=y0; a[i].x=der?(float)w:0; a[i].y=aba?(float)h:0; a[i].z=0; b[i].u=der?1.f:0.f; b[i].v=aba?1.f:0.f; b[i].r=b[i].g=b[i].b=b[i].a=255; }
     static const Fmt f=fmtV(); const Estado e0=E; const int sh0=shAct,act0=act; float M0[3][16]; memcpy(M0,M,sizeof M);
     act=id; orto(0,0,w,h); { float uno[16]={1,0,0,0,0,1,0,0,0,0,1,0,0,0,0,1}; memcpy(M[2],uno,64); } E.mezcla=false; E.masc[0]=E.masc[1]=E.masc[2]=E.masc[3]=true; E.cull=0; { Orden& o=dibuja(tex); o.fmt=f; o.n=6; o.prim=4; mete(o,a.data(),6*sizeof(V)); }
@@ -206,12 +233,12 @@ static bool vacio(const std::vector<V>& l,int tex){ if(!vacioUno||shAct<0||l.siz
 void vaciar(){ if(lote.empty()) return; std::vector<V> l; l.swap(lote); static const Fmt f=fmtV(); /* el lote se dibuja con el shader y los ajustes de cuando empezo */ const Estado e1=E; const int s1=shAct; E=loteE; shAct=loteSh; if(espia) registro("[dib] sup %d sh %d tex %d n %d (%.0f,%.0f)-(%.0f,%.0f) col %02x%02x%02x%02x mez %d %d,%d niebla %d\n",act,shAct,loteT,(int)l.size(),l[0].x,l[0].y,l[2].x,l[2].y,l[0].r,l[0].g,l[0].b,l[0].a,E.mezcla,E.s,E.d,E.niebla); gVert+=(int)l.size(); quitaBorde(l); if(!l.empty()&&!tinteBajo(l,loteT)&&!vacio(l,loteT)){ Orden& o=dibuja(loteT); o.fmt=f; o.n=(int)l.size(); o.prim=4; mete(o,l.data(),l.size()*sizeof(V)); } l.clear(); if(lote.empty()) lote.swap(l); E=e1; shAct=s1; }
 // Espera al otro nucleo y termina aqui lo pendiente: despues se puede hablar con la grafica directamente
 void calla(){ vaciar(); esperaHilo(); ejecuta(*lis); bAct=-9; }
-static void trabaja(){ while(true){ hay.espera(); const double a=plat::segundos(); ejecuta(*otra); ponFbo(-1); const double b=plat::segundos(); plat::presentar(); gTOrden+=b-a; gTMostrar+=plat::segundos()-b; libre.da(); } }
+static void trabaja(){ while(true){ hay.espera(); const double a=plat::segundos(); ejecuta(*otra,true); ponFbo(-1); const double b=plat::segundos(); plat::presentar(); gTOrden+=b-a; gTMostrar+=plat::segundos()-b; libre.da(); } }
 void presenta(){ vaciar(); esperaHilo(); std::swap(lis,otra); bCuadro++;
 #ifdef __vita__
     if(!gSinHilo&&listoHilo){ static bool ya=false; if(!ya){ ya=true; plat::hilo(trabaja,2,0x80000); } ocupado=true; hay.da(); return; }
 #endif
-    (void)trabaja; ejecuta(*otra); ponFbo(-1); plat::presentar(); }
+    (void)trabaja; ejecuta(*otra,true); ponFbo(-1); plat::presentar(); }
 bool mudo=false;
 // true: no dibujar (efecto apagado). De paso suma el area, recortada al destino, de cada triangulo
 static bool mira(const float* p,int paso,int n,bool abanico){ if(shAct>=0&&!quita.empty()&&quitado(nomSh(shAct))) return true; if(!cuentaPix) return false; float t[16],m[16]; mul(M[2],M[0],t); mul(t,M[1],m); int W=960,H=544; if(act>=0) tam(SUP+act,W,H); double a=0;
