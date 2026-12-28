@@ -6,7 +6,7 @@ Guía común: [ESTRUCTURA_REPOS](https://github.com/Botarguirix/VitaComun4Claude
 2. Compilar con `tools/vita_pgo.sh use <pgo.bin>` y mirar el VPK con `unzip -l`: solo `eboot.bin` y `sce_sys/`.
 3. Instalar esa misma compilación en una Vita y probarla. Si algo no se probó, decirlo en las notas.
 4. Revisar privacidad en lo nuevo: sin IP, rutas de usuario ni correo; autor *noreply*.
-5. Etiqueta `vX.Y.Z-alpha`, *pre-release* y un solo adjunto: `RustedMossVita.vpk`.
+5. Etiqueta `vX.Y` (o `vX.Y.Z-alpha` como *pre-release*). Adjuntos: `RustedMossVita.vpk` y `RustedMossVita-herramientas.zip` (`tools/PREPARAR.bat`, `tools/preparar_datos.ps1`, `tools/logros_steam.py`, la licencia y un LEEME; nada del juego).
 6. Rehacer el zip para otra Vita. Lleva archivos del juego: se queda en el PC y nunca se sube.
 
 El icono y el LiveArea del VPK usan arte del juego por decisión del usuario; las imágenes no están en el repositorio (`vita/sce_sys_personal/`, ignorada).

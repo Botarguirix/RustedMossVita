@@ -7,7 +7,7 @@
 ## Español
 Motor propio para PS Vita (no es un emulador) que ejecuta el `data.win` **original** de *Rusted Moss*. Los datos salen de **tu copia de Steam**, tal cual y sin convertir nada en el PC.
 
-**Versión 0.5.0-alpha** · Title ID `RMSS00001` · Estado: en pruebas. En la consola se juega el principio y se guarda y continúa la partida. No se ha jugado entero, y no están comprobados los jefes completos, las tiendas ni los finales. Un recorrido de 71 salas con la v0.3 dio 54 imágenes por segundo de media; las más cargadas bajan a unas 30. Detalles en el [ROADMAP](docs/ROADMAP.md).
+**Versión 1.0** · Title ID `RMSS00001` · En la consola se juega el principio y se guarda y continúa la partida. **No se ha jugado entero**, y no están comprobados los jefes completos, las tiendas ni los finales. Las 626 salas se recorrieron sin cierres; antes de la última mejora de velocidad, 464 de 580 salas iban a 55 imágenes por segundo o más. Detalles en el [ROADMAP](docs/ROADMAP.md).
 
 ### 🤖 Proyecto 100 % "vibecoded"
 Todo el código, las herramientas, las pruebas y la documentación los ha escrito una IA. El usuario dirige, prueba en la Vita real y da su opinión. Puede haber errores que nadie ha revisado a mano.
@@ -41,7 +41,7 @@ Get-FileHash "C:\Program Files (x86)\Steam\steamapps\common\Mose\data.win" -Algo
 
 ### Instalación
 1. Descarga `RustedMossVita.vpk` de [Releases](https://github.com/Botarguirix/RustedMossVita/releases) e instálalo con VitaShell. En la consola aparece como «Rusted Moss».
-2. Copia de `Steam/steamapps/common/Mose/` a `ux0:data/rustedmoss/`:
+2. Forma fácil (Windows): descarga `RustedMossVita-herramientas.zip`, ejecuta `PREPARAR.bat` y copia a `ux0:data/` la carpeta `rustedmoss` que crea. A mano: copia de `Steam/steamapps/common/Mose/` a `ux0:data/rustedmoss/`:
    - `data.win`, `options.ini`, `sdl2.txt`, `controllertypes.csv` y `controllerblacklist.csv`
    - todos los `snd_*.ogg` (sonido y música)
    - las carpetas `languages`, `fonts`, `light_data`, `rooms` y `Fern_custom`
@@ -95,13 +95,13 @@ Probar en PC: `build/pc/musgo "<ruta>/data.win" [--sala N] [--pasos N] [--captur
 ## English
 A custom PS Vita engine (not an emulator) that runs the **original** `data.win` of *Rusted Moss* from **your own Steam copy**, with no conversion on the PC.
 
-**Version 0.5.0-alpha** · Title ID `RMSS00001` · Status: in testing. The opening is playable on real hardware, and saving and continuing work. It has not been played through; full boss fights, shops and endings are unverified. A 71-room run with v0.3 averaged 54 frames per second; the heaviest rooms drop to about 30.
+**Version 1.0** · Title ID `RMSS00001` · The opening is playable on real hardware, and saving and continuing work. **It has not been played through**; full boss fights, shops and endings are unverified. All 626 rooms were toured without crashes; before the last speed fix, 464 of 580 rooms drew 55 frames per second or more.
 
 - **100 % vibecoded:** all code, tools, tests and docs were written by AI with Claude Code: **Claude Opus 5.6** (design, code, debugging on the Vita, docs) and **Claude Sonnet 5.6** (part of the work sessions), both from Anthropic. The user directs and tests on real hardware. Expect bugs nobody has reviewed by hand.
 - **Legal:** this project does not support, promote or enable piracy. You need **your own legal copy**. The repository contains nothing from the game. The VPK is engine-only and does not run by itself; its icon and LiveArea images do show game art, which belongs to its authors. Non-profit fan project, not affiliated with the authors, Steam or Sony.
 - **Required version:** Steam App ID 1772830, build 21324001. `data.win` is 126,119,296 bytes (SHA-256 and check command above).
 - **Requirements:** HENkaku or Ensō, VitaShell, `ur0:data/libshacccg.suprx` and about 550 MB free on `ux0:`. The port requests 444 MHz CPU and 222 MHz GPU; going higher is your choice and means more heat and wear.
-- **Install:** install `RustedMossVita.vpk` from [Releases](https://github.com/Botarguirix/RustedMossVita/releases). Then copy `data.win`, `options.ini`, `sdl2.txt`, `controllertypes.csv`, `controllerblacklist.csv`, every `snd_*.ogg` and the folders `languages`, `fonts`, `light_data`, `rooms` and `Fern_custom` from `Steam/steamapps/common/Mose/` to `ux0:data/rustedmoss/`. The first launch takes a few minutes.
+- **Install:** install `RustedMossVita.vpk` from [Releases](https://github.com/Botarguirix/RustedMossVita/releases). Then run `PREPARAR.bat` from `RustedMossVita-herramientas.zip` and copy the resulting `rustedmoss` folder to `ux0:data/`, or copy by hand `data.win`, `options.ini`, `sdl2.txt`, `controllertypes.csv`, `controllerblacklist.csv`, every `snd_*.ogg` and the folders `languages`, `fonts`, `light_data`, `rooms` and `Fern_custom` from `Steam/steamapps/common/Mose/` to `ux0:data/rustedmoss/`. The first launch takes a few minutes.
 - **Controls:** see the image above. ✕ jumps, L fires and releases the grapple, R shoots, right stick aims, □ interacts and saves, △ heals, ○ picks a weapon, the upper left of the rear touchpad throws a grenade. SELECT + START opens MODS, where the original grapple and jump layout can be restored.
 - **Achievements:** all 46 are tracked locally and never sent to Steam.
 - **License:** original work here is [MIT](docs/LICENCIA.md). It does not cover the game or third-party libraries.
